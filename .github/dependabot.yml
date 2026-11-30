@@ -1,0 +1,11 @@
+# Keeps the SHA-pinned actions in .github/workflows current. Dependabot opens one pull request
+# a month with every update grouped; CI runs on it, and merging it is the owner's (or agent's) call.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
