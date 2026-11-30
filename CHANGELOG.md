@@ -3,3 +3,10 @@
 All notable changes to BetterPlayTimer are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Each release uploads this file as its changelog on CurseForge.
 
 ## [Unreleased]
+
+### Added
+
+- A small widget just left of the minimap shows the current phase (Play or Break) and its countdown, with Play, Stop, Restart and Settings buttons. Drag it to move it; its position is saved for the whole account.
+- Phases default to 50 minutes of play and 5 minutes of break. When a phase ends you hear a sound and see a message in chat and in the middle of the screen, and the other phase waits for you to press Play.
+- The gear opens a settings window for the length of each phase (1 to 180 minutes) and the sound played when it ends.
+- A running timer keeps running through `/reload`. After you log out, it comes back stopped with the time that was left.

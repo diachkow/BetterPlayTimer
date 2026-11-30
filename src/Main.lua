@@ -1,2 +1,48 @@
--- Composition root: wires the addon together once WoW has loaded it.
--- Empty until the first feature lands.
+-- Composition root: builds the Pomodoro service from SavedVariables once the player is in
+-- the world, mounts the UI, and saves at logout.
+
+---@type string, BetterPlayTimerNamespace
+local _, ns = ...
+
+--- The addon's SavedVariables (BetterPlayTimer.toc), account-wide.
+---@class BetterPlayTimerSaved: WidgetSaved
+---@field pomodoro any What Pomodoro.Save returned in the last session; parsed by Pomodoro.New.
+
+--- Both set once the player is in the world.
+---@type BetterPlayTimerSaved?, Pomodoro?
+local saved, pomodoro
+
+--- Runs once, on the first PLAYER_ENTERING_WORLD: it is the first event that tells a
+--- reload from a login, and SavedVariables are loaded by then.
+---@param isReloadingUi boolean
+local function Start(isReloadingUi)
+	---@type any
+	local stored = rawget(_G, "BetterPlayTimerDB")
+	---@type BetterPlayTimerSaved
+	local db = type(stored) == "table" and stored or {}
+	-- WoW loads and saves SavedVariables only through the global the TOC names.
+	rawset(_G, "BetterPlayTimerDB", db)
+
+	local service = ns.Pomodoro.New(
+		{ clock = { Now = GetTime }, alerts = ns.Alerts },
+		ns.Alerts.SOUNDS,
+		db.pomodoro,
+		isReloadingUi and "reload" or "login"
+	)
+	ns.Widget.Mount(service, db, ns.SettingsWindow.Mount(service))
+	saved, pomodoro = db, service
+end
+
+local events = CreateFrame("Frame")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:RegisterEvent("PLAYER_LOGOUT")
+events:SetScript("OnEvent", function(_, event, _, isReloadingUi)
+	if event == "PLAYER_ENTERING_WORLD" then
+		-- It fires again after every loading screen; the service is built only once.
+		events:UnregisterEvent("PLAYER_ENTERING_WORLD")
+		Start(isReloadingUi)
+	elseif event == "PLAYER_LOGOUT" and saved and pomodoro then
+		-- Also fires just before a /reload writes SavedVariables to disk.
+		saved.pomodoro = pomodoro.Save()
+	end
+end)

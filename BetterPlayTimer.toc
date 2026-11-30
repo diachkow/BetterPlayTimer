@@ -5,6 +5,7 @@
 ## Version: @project-version@
 ## X-License: MIT
 ## X-Curse-Project-ID: 1842924
+## SavedVariables: BetterPlayTimerDB
 
 src\domain\Duration.lua
 src\domain\Settings.lua
@@ -13,4 +14,5 @@ src\app\Pomodoro.lua
 src\wow\Strings.lua
 src\wow\Alerts.lua
 src\wow\SettingsWindow.lua
+src\wow\Widget.lua
 src\Main.lua
