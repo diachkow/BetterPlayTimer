@@ -1,0 +1,19 @@
+# BetterPlayTimer
+
+A Pomodoro-style timer for **World of Warcraft: Forever**. It alternates a play phase and a break phase, tells you when it's time to switch, and looks like part of the native Warcraft UI.
+
+> Status: in development. Nothing has been released yet.
+
+## What it does
+
+- A small widget next to the minimap shows the current phase (play or break), the countdown, and Play, Stop, Restart and Settings buttons.
+- Phases default to 50 minutes of play and 5 minutes of break. Both lengths can be changed.
+- The timer never starts by itself. When a phase ends you get a sound, a chat message and an on-screen warning, and the next phase waits for you to press Play.
+- `/pomo start`, `/pomo stop` and `/pomo restart` let you bind the timer to keys or macros.
+- The timer survives `/reload`, and settings and position are saved account-wide.
+
+Future ideas are in [ROADMAP.md](ROADMAP.md).
+
+## License
+
+[MIT](LICENSE)

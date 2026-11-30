@@ -1,0 +1,2 @@
+-- Composition root: wires the addon together once WoW has loaded it.
+-- Empty until the first feature lands.

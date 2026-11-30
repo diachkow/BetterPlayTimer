@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: BetterPlayTimer
+## Notes: A Pomodoro timer: alternate play and break phases, with an alert at each switch.
+## Author: diachkow
+## Version: @project-version@
+## X-License: MIT
+
+src\Main.lua
