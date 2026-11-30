@@ -14,6 +14,15 @@ A Pomodoro-style timer for **World of Warcraft: Forever**. It alternates a play 
 
 Future ideas are in [ROADMAP.md](ROADMAP.md).
 
+## Development
+
+The toolchain is managed by [mise](https://mise.jdx.dev). After cloning:
+
+```powershell
+mise install      # LuaLS, StyLua, LuaJIT, gh
+mise run check    # format check, type check and lint, unit tests
+```
+
 ## License
 
 [MIT](LICENSE)

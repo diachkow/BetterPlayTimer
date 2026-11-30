@@ -1,0 +1,41 @@
+{
+	"$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+	"runtime.version": "LuaJIT",
+	"workspace.library": ["support/luaunit.lua", "../src"],
+	"workspace.ignoreDir": ["support/luaunit.lua"],
+	"workspace.checkThirdParty": false,
+	"diagnostics.groupFileStatus": {
+		"ambiguity": "Any",
+		"await": "Any",
+		"codestyle": "None",
+		"conventions": "Any",
+		"duplicate": "Any",
+		"global": "Any",
+		"luadoc": "Any",
+		"redefined": "Any",
+		"strict": "Any",
+		"strong": "Any",
+		"type-check": "Any",
+		"unbalanced": "Any",
+		"unused": "Any"
+	},
+	"diagnostics.groupSeverity": {
+		"ambiguity": "Error",
+		"await": "Error",
+		"conventions": "Error",
+		"duplicate": "Error",
+		"global": "Error",
+		"luadoc": "Error",
+		"redefined": "Error",
+		"strict": "Error",
+		"strong": "Error",
+		"type-check": "Error",
+		"unbalanced": "Error",
+		"unused": "Error"
+	},
+	"type.castNumberToInteger": false,
+	"type.weakNilCheck": false,
+	"type.weakUnionCheck": false,
+	"type.checkTableShape": true,
+	"type.inferParamType": false
+}

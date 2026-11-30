@@ -1,0 +1,30 @@
+[tools]
+"conda:luajit" = "2.1.1744318430"
+gh = "2.106.0"
+lua-language-server = "3.19.2"
+stylua = "2.6.0"
+
+[tasks.check]
+description = "Everything CI runs: format check, LuaLS, annotation check, unit tests"
+depends = ["format:check", "lint", "test"]
+
+[tasks.format]
+description = "Format all Lua files with StyLua"
+run = "stylua ."
+
+[tasks."format:check"]
+description = "Fail if a Lua file is not formatted"
+run = "stylua --check ."
+
+[tasks.lint]
+description = "Type-check and lint with LuaLS (addon, then tests), then check annotations"
+depends = ["types"]
+run = "pwsh -NoProfile -File scripts/lint.ps1"
+
+[tasks.test]
+description = "Run unit tests with LuaJIT and luaunit"
+run = "pwsh -NoProfile -File scripts/test.ps1"
+
+[tasks.types]
+description = "Download the pinned WoW API type definitions into .types/"
+run = "pwsh -NoProfile -File scripts/fetch-types.ps1"

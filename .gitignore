@@ -1,0 +1,11 @@
+# WoW API type definitions, fetched by `mise run types`
+.types/
+
+# LuaLS check output
+.lls/
+
+# In-game verification output (screenshots moved out of the WoW folder)
+.shots/
+
+# Local packager output (`release.sh -d`)
+.release/

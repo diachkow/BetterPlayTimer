@@ -1,0 +1,61 @@
+{
+	"$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+	"runtime.version": "Lua 5.1",
+	"runtime.builtin": {
+		"basic": "disable",
+		"debug": "disable",
+		"io": "disable",
+		"math": "disable",
+		"os": "disable",
+		"package": "disable",
+		"string": "disable",
+		"table": "disable",
+		"utf8": "disable"
+	},
+	"workspace.library": [
+		".types/vscode-wow-api/Annotations/Core/Lua",
+		".types/vscode-wow-api/Annotations/Core/Type",
+		".types/vscode-wow-api/Annotations/Core/Widget",
+		".types/vscode-wow-api/Annotations/Core/ScriptObject",
+		".types/vscode-wow-api/Annotations/Core/Data",
+		".types/vscode-wow-api/Annotations/Core/Blizzard_APIDocumentationGenerated",
+		".types/vscode-wow-api/Annotations/Core/FrameXML",
+		".types/FramexmlAnnotations/Annotations"
+	],
+	"workspace.ignoreDir": [".types", ".shots", ".release", "tests"],
+	"workspace.checkThirdParty": false,
+	"diagnostics.groupFileStatus": {
+		"ambiguity": "Any",
+		"await": "Any",
+		"codestyle": "None",
+		"conventions": "Any",
+		"duplicate": "Any",
+		"global": "Any",
+		"luadoc": "Any",
+		"redefined": "Any",
+		"strict": "Any",
+		"strong": "Any",
+		"type-check": "Any",
+		"unbalanced": "Any",
+		"unused": "Any"
+	},
+	"diagnostics.groupSeverity": {
+		"ambiguity": "Error",
+		"await": "Error",
+		"conventions": "Error",
+		"duplicate": "Error",
+		"global": "Error",
+		"luadoc": "Error",
+		"redefined": "Error",
+		"strict": "Error",
+		"strong": "Error",
+		"type-check": "Error",
+		"unbalanced": "Error",
+		"unused": "Error"
+	},
+	"type.castNumberToInteger": false,
+	"type.weakNilCheck": false,
+	"type.weakUnionCheck": false,
+	"type.checkTableShape": true,
+	"type.inferParamType": false
+}

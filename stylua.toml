@@ -1,0 +1,2 @@
+# StyLua defaults (tabs, 120 columns), parsed as Lua 5.1 like the WoW client.
+syntax = "Lua51"
