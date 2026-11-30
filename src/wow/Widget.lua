@@ -134,7 +134,8 @@ function Widget.Mount(pomodoro, saved, toggleSettings)
 	--- Ticks the service and shows the view.
 	local function Refresh()
 		local view = pomodoro.Tick()
-		frame.PhaseLabel:SetText(Strings.PHASE_NAMES[view.phase])
+		local names = view.state == "away" and Strings.PHASE_NAMES_AFK or Strings.PHASE_NAMES
+		frame.PhaseLabel:SetText(names[view.phase])
 		frame.Countdown:SetText(view.text)
 	end
 

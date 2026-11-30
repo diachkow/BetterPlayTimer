@@ -12,6 +12,9 @@ local Strings = {
 
 	---@type table<Phase, string>
 	PHASE_NAMES = { play = "Play", ["break"] = "Break" },
+	--- The phase label while the countdown is paused because the player is AFK.
+	---@type table<Phase, string>
+	PHASE_NAMES_AFK = { play = "Play (AFK)", ["break"] = "Break (AFK)" },
 	--- Shown in chat and on screen when a phase reaches 00:00, keyed by the phase that ended.
 	---@type table<Phase, string>
 	PHASE_ENDED = { play = "Time for a break.", ["break"] = "Break is over. Time to play." },

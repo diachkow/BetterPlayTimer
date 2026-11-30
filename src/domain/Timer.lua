@@ -1,5 +1,6 @@
--- The countdown: which phase is current, and whether it is stopped or running. Time comes
--- in as `now`, seconds on a monotonic clock that keeps counting across a UI reload.
+-- The countdown: which phase is current, and whether it is stopped, running or paused
+-- while the player is away. Time comes in as `now`, seconds on a monotonic clock that keeps
+-- counting across a UI reload.
 
 ---@class BetterPlayTimerNamespace
 ---@field Timer TimerModule
@@ -11,7 +12,9 @@ local Duration = ns.Duration
 
 ---@alias Phase "play" | "break"
 
----@alias TimerState "stopped" | "running"
+--- "away" is a pause that only the player's return ends: the timer was running when the
+--- player went AFK, and it runs again when they are back.
+---@alias TimerState "stopped" | "running" | "away"
 
 --- How the UI was loaded. After a reload the clock kept counting, so a running timer keeps
 --- running. After a login (also a relog or a client restart) the timer comes back stopped.
@@ -27,13 +30,19 @@ local Duration = ns.Duration
 ---@field phase Phase
 ---@field endsAt number Clock time at which the phase reaches 00:00.
 
----@alias Timer TimerStopped | TimerRunning
+---@class TimerAway
+---@field tag "away"
+---@field phase Phase
+---@field remainingSeconds integer At least 1.
+
+---@alias Timer TimerStopped | TimerRunning | TimerAway
 
 --- The timer as stored in SavedVariables.
 ---@class SavedTimer
 ---@field phase Phase
 ---@field remainingSeconds integer Whole seconds left when it was saved.
 ---@field endsAt number? Clock time the phase ends at; present only while it was running.
+---@field away true? Present only while it was paused for the player being away.
 
 ---@class TimerModule
 local Timer = {}
@@ -45,6 +54,13 @@ local MAX_SECONDS = Duration.MAX_MINUTES * 60
 ---@return TimerStopped
 local function stopped(phase, remainingSeconds)
 	return { tag = "stopped", phase = phase, remainingSeconds = remainingSeconds }
+end
+
+---@param phase Phase
+---@param remainingSeconds integer
+---@return TimerAway
+local function away(phase, remainingSeconds)
+	return { tag = "away", phase = phase, remainingSeconds = remainingSeconds }
 end
 
 --- Whole seconds left, rounded up: what the countdown shows.
@@ -69,9 +85,10 @@ function Timer.New(phase, settings)
 end
 
 --- Parses a timer saved by any version, or hand-edited. After a reload a running timer
---- keeps running, even if it has ended meanwhile; otherwise it comes back stopped with the
---- time it had when saved. Invalid data falls back to a full phase (play when the phase
---- itself is invalid), so this never fails.
+--- keeps running, even if it has ended meanwhile, and a timer paused for the player being
+--- away stays paused; otherwise it comes back stopped with the time it had when saved.
+--- Invalid data falls back to a full phase (play when the phase itself is invalid), so this
+--- never fails.
 ---@param saved any
 ---@param loadKind LoadKind
 ---@param now number
@@ -90,6 +107,9 @@ function Timer.Parse(saved, loadKind, now, settings)
 		return { tag = "running", phase = phase, endsAt = endsAt }
 	end
 	if type(remaining) == "number" and remaining % 1 == 0 and remaining >= 1 and remaining <= MAX_SECONDS then
+		if loadKind == "reload" and saved.away == true then
+			return away(phase, remaining)
+		end
 		return stopped(phase, remaining)
 	end
 	return Timer.New(phase, settings)
@@ -104,6 +124,7 @@ function Timer.Save(timer, now)
 		phase = timer.phase,
 		remainingSeconds = Timer.RemainingSeconds(timer, now),
 		endsAt = timer.tag == "running" and timer.endsAt or nil,
+		away = timer.tag == "away" or nil,
 	}
 end
 
@@ -121,32 +142,59 @@ function Timer.Advance(timer, now, settings)
 	return timer
 end
 
---- Starts or resumes counting. A running timer is returned unchanged.
+--- Starts or resumes counting, also from a pause for the player being away. A running
+--- timer is returned unchanged.
 ---@param timer Timer
 ---@param now number
 ---@return Timer
 function Timer.Start(timer, now)
-	if timer.tag == "stopped" then
-		return { tag = "running", phase = timer.phase, endsAt = now + timer.remainingSeconds }
+	if timer.tag == "running" then
+		return timer
 	end
-	return timer
+	return { tag = "running", phase = timer.phase, endsAt = now + timer.remainingSeconds }
 end
 
---- Stops counting and keeps the time as shown, in whole seconds. A stopped timer is
---- returned unchanged. Call Advance first: a phase whose time is up must end, not stop.
+--- Stops counting and keeps the time as shown, in whole seconds. A timer paused for the
+--- player being away becomes an ordinary stopped one, which their return doesn't resume.
+--- A stopped timer is returned unchanged. Call Advance first: a phase whose time is up must
+--- end, not stop.
 ---@param timer Timer
 ---@param now number
 ---@return Timer
 function Timer.Stop(timer, now)
+	if timer.tag == "stopped" then
+		return timer
+	end
+	return stopped(timer.phase, Timer.RemainingSeconds(timer, now))
+end
+
+--- Pauses a running timer because the player is away, keeping the time as shown. Any
+--- other timer is returned unchanged. Call Advance first, as for Stop.
+---@param timer Timer
+---@param now number
+---@return Timer
+function Timer.Pause(timer, now)
 	if timer.tag == "running" then
-		return stopped(timer.phase, Timer.RemainingSeconds(timer, now))
+		return away(timer.phase, Timer.RemainingSeconds(timer, now))
+	end
+	return timer
+end
+
+--- Resumes a timer that Pause paused. Any other timer is returned unchanged: one the
+--- player stopped stays stopped.
+---@param timer Timer
+---@param now number
+---@return Timer
+function Timer.Resume(timer, now)
+	if timer.tag == "away" then
+		return Timer.Start(timer, now)
 	end
 	return timer
 end
 
 --- Applies changed settings. A stopped phase still at its old full length shows the new
---- full length; a running or partly used phase keeps its time. The other phase picks up
---- its new length when it next starts at full length.
+--- full length; a running, paused or partly used phase keeps its time. The other phase
+--- picks up its new length when it next starts at full length.
 ---@param timer Timer
 ---@param old Settings
 ---@param new Settings

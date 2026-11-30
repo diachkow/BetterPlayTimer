@@ -1,9 +1,11 @@
 -- The Pomodoro timer as the player uses it: Play, Stop and Restart, the alert when a phase
--- ends, settings changes, and what is saved between sessions.
+-- ends, the pause while the player is AFK, settings changes, and what is saved between
+-- sessions.
 --
 -- Nothing here runs by itself. The adapters drive it:
 --   * at load, `Pomodoro.New` with the SavedVariables table and how the UI loaded
 --   * a few times a second, `Tick`, which ends a finished phase and returns the view to show
+--   * when the player's AFK flag appears or clears, `PauseForAfk` or `ResumeAfterAfk`
 --   * buttons, slash commands and the settings window call the other methods
 --   * at logout (and before a reload), `Save`, whose result goes into SavedVariables
 
@@ -96,6 +98,21 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 	function pomodoro.Restart()
 		catchUp(clock.Now())
 		timer = Timer.New(timer.phase, settings)
+	end
+
+	--- The player went AFK: a running phase pauses, keeping its time. Time spent AFK
+	--- doesn't count. Does nothing when the timer isn't running.
+	function pomodoro.PauseForAfk()
+		local now = clock.Now()
+		-- A phase that ends as the player goes AFK ends: there is nothing left to pause.
+		catchUp(now)
+		timer = Timer.Pause(timer, now)
+	end
+
+	--- The player is back: a phase that PauseForAfk paused counts again. A phase the player
+	--- stopped, restarted or never started stays stopped.
+	function pomodoro.ResumeAfterAfk()
+		timer = Timer.Resume(timer, clock.Now())
 	end
 
 	--- Brings the timer up to now and returns what to show. When the running phase has

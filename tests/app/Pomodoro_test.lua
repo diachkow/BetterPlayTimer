@@ -226,6 +226,112 @@ function tests.test_new_break_length_applies_when_the_break_comes()
 	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 600, "10:00"))
 end
 
+-- AFK
+
+function tests.test_going_afk_pauses_the_countdown_and_it_resumes_when_the_player_is_back()
+	local s = firstSession()
+	s.pomodoro.Start()
+	s.clock.now = 1600.4 -- shows 40:00
+	s.pomodoro.PauseForAfk()
+	s.clock.now = 1700
+	s.pomodoro.PauseForAfk()
+
+	s.clock.now = 1900
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "away", 2400, "40:00"))
+
+	s.pomodoro.ResumeAfterAfk()
+	s.pomodoro.ResumeAfterAfk()
+	s.clock.now = 1960
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "running", 2340, "39:00"))
+end
+
+function tests.test_coming_back_from_afk_does_not_start_a_timer_that_was_stopped()
+	local s = firstSession()
+	s.pomodoro.PauseForAfk()
+	s.pomodoro.ResumeAfterAfk()
+
+	s.clock.now = 1100
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 3000, "50:00"))
+end
+
+function tests.test_stop_while_paused_for_afk_is_an_ordinary_stop_that_the_return_does_not_undo()
+	local s = firstSession()
+	s.pomodoro.Start()
+	s.clock.now = 1600
+	s.pomodoro.PauseForAfk()
+	s.pomodoro.Stop()
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 2400, "40:00"))
+
+	s.pomodoro.ResumeAfterAfk()
+	s.clock.now = 1700
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 2400, "40:00"))
+end
+
+function tests.test_restart_while_paused_for_afk_waits_for_play_even_after_the_return()
+	local s = firstSession()
+	s.pomodoro.Start()
+	s.clock.now = 1600
+	s.pomodoro.PauseForAfk()
+	s.pomodoro.Restart()
+	s.pomodoro.ResumeAfterAfk()
+
+	s.clock.now = 1700
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 3000, "50:00"))
+end
+
+function tests.test_pressing_play_while_afk_counts_as_normal()
+	local s = firstSession()
+	s.pomodoro.Start()
+	s.clock.now = 1600
+	s.pomodoro.PauseForAfk()
+	s.pomodoro.Start()
+
+	s.clock.now = 1660
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "running", 2340, "39:00"))
+	s.pomodoro.ResumeAfterAfk()
+	s.clock.now = 1720
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "running", 2280, "38:00"))
+end
+
+function tests.test_going_afk_as_the_phase_ends_still_ends_it_with_its_alert()
+	local s = firstSession()
+	s.pomodoro.Start()
+	s.clock.now = 4000
+	s.pomodoro.PauseForAfk()
+	s.pomodoro.ResumeAfterAfk()
+
+	s.clock.now = 4100
+	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell" } })
+end
+
+function tests.test_reload_while_paused_for_afk_stays_paused_until_the_player_is_back()
+	local before = firstSession()
+	before.pomodoro.Start()
+	before.clock.now = 1600
+	before.pomodoro.PauseForAfk()
+	local saved = before.pomodoro.Save()
+
+	local after = load(saved, "reload", 1700)
+	lu.assertEquals(after.pomodoro.Tick(), view("play", "away", 2400, "40:00"))
+	after.pomodoro.ResumeAfterAfk()
+	after.clock.now = 1760
+	lu.assertEquals(after.pomodoro.Tick(), view("play", "running", 2340, "39:00"))
+end
+
+function tests.test_relog_while_paused_for_afk_comes_back_stopped_and_stays_stopped()
+	local before = firstSession()
+	before.pomodoro.Start()
+	before.clock.now = 1600
+	before.pomodoro.PauseForAfk()
+	local saved = before.pomodoro.Save()
+
+	local after = load(saved, "login", 90000)
+	after.pomodoro.ResumeAfterAfk()
+	after.clock.now = 90100
+	lu.assertEquals(after.pomodoro.Tick(), view("play", "stopped", 2400, "40:00"))
+end
+
 -- Persistence
 
 function tests.test_reload_keeps_a_running_timer_running_without_losing_the_reload_seconds()

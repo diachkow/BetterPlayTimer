@@ -11,3 +11,4 @@ All notable changes to BetterPlayTimer are listed here, newest first. The format
 - The gear opens a settings window for the length of each phase (1 to 180 minutes) and the sound played when it ends.
 - A running timer keeps running through `/reload`. After you log out, it comes back stopped with the time that was left.
 - `/bpt start`, `/bpt stop` and `/bpt restart` (or the long form `/betterplaytimer`), for macros and key bindings.
+- Time spent AFK doesn't count: a running countdown pauses while WoW marks you AFK, shows "(AFK)" beside the phase, and resumes by itself when you're back. The idle minutes before WoW sets the AFK flag (about five) still count.

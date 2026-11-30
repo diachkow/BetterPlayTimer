@@ -29,6 +29,8 @@ local function Start(isReloadingUi)
 		db.pomodoro,
 		isReloadingUi and "reload" or "login"
 	)
+	-- Before the widget, so its first frame already shows a timer resumed after a reload.
+	ns.Afk.Watch(service)
 	ns.Widget.Mount(service, db, ns.SettingsWindow.Mount(service))
 	ns.Slash.Register(service)
 	saved, pomodoro = db, service
