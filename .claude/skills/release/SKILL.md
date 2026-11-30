@@ -15,6 +15,10 @@ Stop and tell the owner if any of these fail:
 - CI is green for `HEAD`: `mise exec -- gh run list --branch main --limit 1`.
 - For CurseForge: `BetterPlayTimer.toc` has `## X-Curse-Project-ID: <id>` and `mise exec -- gh secret list` shows `CF_API_TOKEN`. Without them the release only reaches GitHub. The owner's setup steps are in `docs/CURSEFORGE_SETUP.md`.
 - Every change under "Unreleased" in `CHANGELOG.md` is done by the definition in `CLAUDE.md`, including the in-game check.
+- The TOC's `## Interface` matches the live client, so players don't see the addon flagged out of date.
+  - The smoke scenario records the client's number. Run `mise run wow:run -- dev/scenarios/smoke.lua` (with the owner's go) and compare `records.interface` with the TOC.
+  - If the client has patched, update `## Interface`, then re-pin the three sources in `scripts/fetch-types.ps1` to their branch heads (`git ls-remote <url> refs/heads/<branch>`).
+  - Run `mise run check`, check the affected features in game, and commit that before releasing.
 
 ## Choose the version
 
