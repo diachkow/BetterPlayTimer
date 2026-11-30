@@ -17,6 +17,16 @@ All tools are pinned in `mise.toml`. Run tasks with `mise run <task>`.
 | `lint` | LuaLS at full strictness for the addon (WoW environment, Lua 5.1) and for `tests/` (LuaJIT), then the annotation check. |
 | `test` | Unit tests: LuaJIT + luaunit, every `tests/**/*_test.lua`. |
 | `types` | Clones the WoW type definitions into `.types/` at the commits pinned in `scripts/fetch-types.ps1`. |
+| `wow:link` | Junctions the repo and the dev harness into the client's AddOns folder (Windows). |
+| `wow:shot` | Captures the WoW window without touching the game. |
+| `wow:reload` | Reloads the client's UI: the one key the agent may send. |
+| `wow:run -- <scenario>` | Runs an in-game scenario and collects its screenshots and result. |
+
+## Development loop
+
+- The repo is the addon folder. `mise run wow:link` junctions it into `C:\Games\World of Warcraft\_forever_\Interface\AddOns\BetterPlayTimer` (override with `WOW_FOREVER_DIR`), with the dev harness `dev/BetterPlayTimer_Dev` beside it. Edit, then `/reload` in game.
+- Verify in the running game with the `wow-verify` skill: a scenario in `dev/scenarios/` clicks and types, takes screenshots, and records state. The owner plays on this machine, so check `mise run wow:shot` before any reload, and never start the game or log in.
+- A CurseForge-installed copy can't sit next to the junction, because both need the folder name `BetterPlayTimer`. The `release` skill explains how to try a released build.
 
 ## Layout
 
@@ -27,6 +37,7 @@ src/app/                Application Service (Pomodoro) and the ports it defines
 src/wow/                Adapters: the only code that calls the WoW API
 src/Main.lua            composition root: events and wiring
 tests/                  unit tests for domain/ and app/ (tests/support: luaunit)
+dev/                    in-game harness addon, scenarios, harness types (never packaged)
 scripts/                PowerShell behind the mise tasks
 .types/                 fetched type definitions and the Forever UI source (git-ignored)
 .claude/skills/         skills this project relies on

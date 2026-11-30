@@ -1,0 +1,6 @@
+<Bindings>
+	<!-- The one key the agent sends to the game (scripts/wow-reload.ps1). The harness binds it to CTRL-SHIFT-F12 for the session only (SetOverrideBinding). -->
+	<Binding name="BETTERPLAYTIMERDEV_RELOAD">
+		ReloadUI()
+	</Binding>
+</Bindings>

@@ -9,8 +9,10 @@ $sources = @(
 	# Lua built-ins as WoW exposes them, widget and ScriptObject APIs, shared types.
 	# Its C_* API definitions follow Retail, not Forever.
 	@{ Name = 'vscode-wow-api'; Url = 'https://github.com/Ketho/vscode-wow-api'; Commit = 'd0b5b51fac4c52c493371b9b18e66ce604ea4326' },
-	# Blizzard FrameXML (mixins, templates, global frames) for the Forever client, branch `forever`.
-	@{ Name = 'FramexmlAnnotations'; Url = 'https://github.com/NumyAddon/FramexmlAnnotations'; Commit = '1ea3571e02da0f8be16f0394ddcfc81e59a6ab2c' },
+	# Blizzard FrameXML for the Forever client, branch `forever-mix-into-source`: the Blizzard
+	# Lua source with annotations added, so FrameXML globals (SlashCmdList, DEFAULT_CHAT_FRAME,
+	# mixins, templates) are typed. Ketho's extension uses the same kind of branch for Retail.
+	@{ Name = 'FramexmlAnnotations'; Url = 'https://github.com/NumyAddon/FramexmlAnnotations'; Commit = '1c3eb4d9328c995279a53a8279430f60e2491c78' },
 	# Blizzard UI source of the Forever client, branch `forever`. Reference only: grep it to
 	# confirm that an API or template exists in Forever. Not loaded by LuaLS.
 	@{ Name = 'wow-ui-source'; Url = 'https://github.com/Gethe/wow-ui-source'; Commit = 'd9c22e32cb240afb82bb2ecefbb78ef935333f59' }

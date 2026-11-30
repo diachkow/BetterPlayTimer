@@ -82,4 +82,4 @@ Moved to [ROADMAP.md](../ROADMAP.md).
 
 ## Development and release workflow
 
-See [TIPS.md](../TIPS.md).
+See [CLAUDE.md](../CLAUDE.md) (development loop and rules), the `wow-verify` and `release` skills in `.claude/skills/`, and [CURSEFORGE_SETUP.md](CURSEFORGE_SETUP.md).

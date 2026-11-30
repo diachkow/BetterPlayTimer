@@ -28,3 +28,21 @@ run = "pwsh -NoProfile -File scripts/test.ps1"
 [tasks.types]
 description = "Download the pinned WoW API type definitions into .types/"
 run = "pwsh -NoProfile -File scripts/fetch-types.ps1"
+
+# In-game verification (Windows only; see .claude/skills/wow-verify).
+
+[tasks."wow:link"]
+description = "Junction the addon and the dev harness into the WoW: Forever AddOns folder"
+run = "pwsh -NoProfile -File scripts/wow-link.ps1"
+
+[tasks."wow:reload"]
+description = "Reload the running client's UI (the one key the agent sends: CTRL-SHIFT-F12)"
+run = "pwsh -NoProfile -File scripts/wow-reload.ps1"
+
+[tasks."wow:shot"]
+description = "Capture the WoW window as it is now, without touching the game (-- -Full for full size)"
+run = "pwsh -NoProfile -File scripts/wow-shot.ps1"
+
+[tasks."wow:run"]
+description = "Run an in-game scenario: mise run wow:run -- dev/scenarios/<name>.lua"
+run = "pwsh -NoProfile -File scripts/wow-run.ps1"

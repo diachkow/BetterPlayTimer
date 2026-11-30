@@ -9,3 +9,7 @@
 
 # Local packager output (`release.sh -d`)
 .release/
+
+# Written by scripts/wow-run.ps1 for each in-game run
+dev/BetterPlayTimer_Dev/Scenario.lua
+dev/BetterPlayTimer_Dev/Run.lua

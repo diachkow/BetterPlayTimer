@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: BetterPlayTimer (dev harness)
+## Notes: Development only, never packaged. Runs a verification scenario after each /reload. See .claude/skills/wow-verify.
+## Author: diachkow
+## OptionalDeps: !BugGrabber, BetterPlayTimer
+## SavedVariables: BetterPlayTimerDevDB
+
+# Bindings.xml is loaded by WoW on its own; listing it here makes it fail to parse as UI XML.
+Harness.lua
+Scenario.lua
+Run.lua
