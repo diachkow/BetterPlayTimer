@@ -1,9 +1,10 @@
 -- The addon's page in the game's Options, under AddOns > BetterPlayTimer: the length of each
--- phase and the sound played when it ends. It is built from Blizzard's own setting controls
--- (Blizzard_Settings_Shared, as its Blizzard_ImplementationReadme.lua shows for addons), so
--- fonts and spacing match the rest of Options. Each control is a proxy setting: it reads
--- and writes through the Pomodoro service, which saves the settings, so this page never
--- touches SavedVariables. Proxy settings apply at once; there is nothing to Apply.
+-- phase, the sound played when it ends, and the widget's scale. It is built from Blizzard's
+-- own setting controls (Blizzard_Settings_Shared, as its Blizzard_ImplementationReadme.lua
+-- shows for addons), so fonts and spacing match the rest of Options. Each control is a proxy
+-- setting: it reads and writes through the Pomodoro service or the widget, which save what
+-- they own, so this page never touches SavedVariables. Proxy settings apply at once; there
+-- is nothing to Apply.
 
 ---@class BetterPlayTimerNamespace
 ---@field Options OptionsModule
@@ -16,6 +17,7 @@ local Duration = ns.Duration
 -- The domain's settings. `Settings` alone is Blizzard's settings API.
 local PhaseSettings = ns.Settings
 local Strings = ns.Strings
+local WidgetScale = ns.WidgetScale
 
 ---@class OptionsModule
 local Options = {}
@@ -60,11 +62,19 @@ local function FormatMinutes(value)
 	return Strings.OPTIONS_MINUTES:format(math.floor(value + 0.5))
 end
 
---- Adds the page to Options > AddOns. Changes apply to `pomodoro` at once; the widget shows
---- them at its next tick.
+--- Formats the scale slider's value.
+---@param value number
+---@return string
+local function FormatPercent(value)
+	return Strings.OPTIONS_PERCENT:format(math.floor(value + 0.5))
+end
+
+--- Adds the page to Options > AddOns. Changes apply to `pomodoro` at once, and the widget
+--- shows them at its next tick; a new scale applies to the widget at once.
 ---@param pomodoro Pomodoro
+---@param widgetScale WidgetScaleControl
 ---@return fun() open Opens Options at this page; in combat, says in chat that it can't.
-function Options.Register(pomodoro)
+function Options.Register(pomodoro, widgetScale)
 	---@type BetterPlayTimerOptionsCategory, BetterPlayTimerOptionsLayout
 	local category, layout = Settings.RegisterVerticalLayoutCategory(Strings.ADDON_NAME)
 	-- What the panel's Defaults button goes back to.
@@ -120,6 +130,28 @@ function Options.Register(pomodoro)
 		)
 		Settings.CreateDropdown(category, sound, SoundOptions, Strings.OPTIONS_SOUND_TOOLTIP[phase])
 	end
+
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(Strings.OPTIONS_WIDGET_HEADING))
+	local percent =
+		Settings.CreateSliderOptions(WidgetScale.MIN_PERCENT, WidgetScale.MAX_PERCENT, WidgetScale.STEP_PERCENT)
+	percent:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, FormatPercent)
+	---@type table A Blizzard ProxySettingMixin.
+	local scale = Settings.RegisterProxySetting(
+		category,
+		"BETTERPLAYTIMER_WIDGET_SCALE",
+		Settings.VarType.Number,
+		Strings.OPTIONS_SCALE,
+		WidgetScale.DEFAULT_PERCENT,
+		widgetScale.GetPercent,
+		---@param value number
+		function(value)
+			local parsed = WidgetScale.ParsePercent(value)
+			if parsed then
+				widgetScale.SetPercent(parsed)
+			end
+		end
+	)
+	Settings.CreateSlider(category, scale, percent, Strings.OPTIONS_SCALE_TOOLTIP)
 
 	Settings.RegisterAddOnCategory(category)
 

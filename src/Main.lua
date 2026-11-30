@@ -32,9 +32,16 @@ local function Start(isReloadingUi)
 	-- Before the widget, so its first frame already shows a timer resumed after a reload.
 	ns.Afk.Watch(service)
 	-- Options takes a new category at any time and lists it when it next shows. Registered
-	-- here, once the service exists, every control reads and writes it directly; the player
-	-- reaches Options only after this anyway.
-	ns.Widget.Mount(service, db, ns.Options.Register(service))
+	-- here, once the service and the widget exist, every control reads and writes them
+	-- directly; the player reaches Options only after this anyway. The page needs the
+	-- widget's scale and the widget's Options button opens the page, so the button looks
+	-- up `openOptions` only when it is clicked.
+	---@type fun()
+	local openOptions
+	local widgetScale = ns.Widget.Mount(service, db, function()
+		openOptions()
+	end)
+	openOptions = ns.Options.Register(service, widgetScale)
 	ns.Slash.Register(service)
 	saved, pomodoro = db, service
 end

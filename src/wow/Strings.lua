@@ -32,7 +32,7 @@ local Strings = {
 	SKIP = { play = "Skip to break", ["break"] = "Skip to play" },
 	SKIP_TOOLTIP = "Go to the next phase at its full length. Press Play to start it.",
 	OPTIONS = "Options",
-	OPTIONS_TOOLTIP = "Phase lengths and alert sounds, in Options > AddOns > BetterPlayTimer.",
+	OPTIONS_TOOLTIP = "Phase lengths, alert sounds and widget scale, in Options > AddOns > BetterPlayTimer.",
 	--- Printed in chat when the Options button is pressed in combat, where the game can't open Options.
 	OPTIONS_IN_COMBAT = "Options can't be opened in combat.",
 
@@ -57,6 +57,12 @@ local Strings = {
 		play = "Played with the chat message when the play phase reaches 00:00. You hear it as you pick it.",
 		["break"] = "Played with the chat message when the break reaches 00:00. You hear it as you pick it.",
 	},
+	--- The page's last section: how the widget looks.
+	OPTIONS_WIDGET_HEADING = "Widget",
+	OPTIONS_SCALE = "Widget scale",
+	OPTIONS_SCALE_TOOLTIP = "The size of the timer widget. It stays where you put it.",
+	--- The scale slider's value, formatted with a whole percentage.
+	OPTIONS_PERCENT = "%d%%",
 
 	--- Player-facing names of the alert sounds, keyed like the catalog in Alerts.lua.
 	---@type table<string, string>

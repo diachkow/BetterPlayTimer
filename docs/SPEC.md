@@ -55,6 +55,7 @@ Icons should be in Warcraft style, reusing Blizzard game textures where suitable
 - Default position: just left of the minimap (top-right corner of the screen).
 - **Moving it:** drag the widget by its title or borders. Edit Mode support is not part of v0.1.0 (owner's decision; see [ROADMAP.md](../ROADMAP.md)).
 - The position is saved account-wide.
+- Its scale is set in Options (see Settings).
 - Further appearance customisation comes later (see [ROADMAP.md](../ROADMAP.md)).
 
 ## Alerts
@@ -69,6 +70,7 @@ A page in the game's own Options, under Options > AddOns > BetterPlayTimer, buil
 
 - Play phase length and break phase length.
 - Sound choice for each of the two alerts, from built-in sounds.
+- Widget scale (owner's request): 50% to 200% in 5% steps, default 100%, saved account-wide. It applies while the slider moves. The widget stays where it is on screen: a dragged widget keeps its centre, and at its default place it keeps its corner beside the minimap.
 
 Anything beyond this goes on the roadmap.
 

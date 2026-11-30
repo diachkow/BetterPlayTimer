@@ -1,6 +1,7 @@
 -- The always-visible widget: the phase, the countdown, and the Play, Stop, Restart, Skip and
 -- Options buttons. It ticks the Pomodoro service a few times a second and shows what it
--- returns. The player drags it anywhere; its position is saved account-wide.
+-- returns. The player drags it anywhere and sets its scale in Options; both are saved
+-- account-wide.
 
 ---@class BetterPlayTimerNamespace
 ---@field Widget WidgetModule
@@ -9,12 +10,13 @@
 local _, ns = ...
 
 local Strings = ns.Strings
+local WidgetScale = ns.WidgetScale
 
 ---@class WidgetModule
 local Widget = {}
 
 --- The widget's centre, in UIParent coordinates from its bottom-left corner (the
---- Stopwatch saves its position the same way).
+--- Stopwatch saves its position the same way). The widget's own scale doesn't change them.
 ---@class WidgetPosition
 ---@field x number
 ---@field y number
@@ -22,6 +24,12 @@ local Widget = {}
 --- What the widget reads and writes in SavedVariables.
 ---@class WidgetSaved
 ---@field position any A WidgetPosition, or anything else (missing, hand-edited) for the default.
+---@field scalePercent any The scale in percent, or anything else (missing, hand-edited) for the default.
+
+--- The widget's scale, for the Options page. Widget.Mount returns it.
+---@class WidgetScaleControl
+---@field GetPercent fun(): integer
+---@field SetPercent fun(percent: integer) Parsed with WidgetScale.ParsePercent. Applies at once, keeps the widget where it is on screen, and saves it.
 
 --- A button made of a blank square and a glyph drawn on it.
 ---@class BetterPlayTimerGlyphButton: Button
@@ -37,7 +45,7 @@ local Widget = {}
 ---@field SkipButton BetterPlayTimerGlyphButton
 ---@field OptionsButton BetterPlayTimerGlyphButton
 
--- Look, in pixels. Tune these from a screenshot.
+-- Look, in pixels at 100% scale. Tune these from a screenshot.
 -- From the tooltip border to the text and to the buttons.
 local PADDING_X = 12
 local PADDING_Y = 10
@@ -98,16 +106,20 @@ local function ParsePosition(saved)
 	return nil
 end
 
+--- Anchors the widget. Anchor offsets are in the frame's own coordinates, which its scale
+--- multiplies, so they are divided by it: the widget's centre (or, by default, its corner by
+--- the minimap) stays at the same place on screen whatever its scale.
 ---@param frame Frame
 ---@param position WidgetPosition?
 local function Place(frame, position)
+	local scale = frame:GetScale()
 	frame:ClearAllPoints()
 	if position then
-		frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", position.x, position.y)
+		frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", position.x / scale, position.y / scale)
 	else
 		-- Just left of the minimap, level with its bottom edge: below the first rows of
 		-- buffs and debuffs, which fill the space left of the minimap's top.
-		frame:SetPoint("BOTTOMRIGHT", MinimapCluster, "BOTTOMLEFT", -4, 8)
+		frame:SetPoint("BOTTOMRIGHT", MinimapCluster, "BOTTOMLEFT", -4 / scale, 8 / scale)
 	end
 end
 
@@ -187,8 +199,9 @@ end
 
 --- Creates the widget, shows it and starts ticking `pomodoro`.
 ---@param pomodoro Pomodoro
----@param saved WidgetSaved The table that holds the saved position; dragging writes into it.
+---@param saved WidgetSaved The table that holds the saved position and scale; dragging and SetPercent write into it.
 ---@param openOptions fun() Called by the Options button: opens the addon's page in Options.
+---@return WidgetScaleControl
 function Widget.Mount(pomodoro, saved, openOptions)
 	local frame = CreateFrame("Frame", "BetterPlayTimerFrame", UIParent, "TooltipBorderedFrameTemplate") --[[@as BetterPlayTimerWidgetFrame]] -- why: the fields are added below
 	local buttonsWidth = BUTTON_COUNT * BUTTON_SIZE - (BUTTON_COUNT - 1) * BUTTON_OVERLAP
@@ -197,7 +210,10 @@ function Widget.Mount(pomodoro, saved, openOptions)
 	-- We save the position ourselves; the client's layout cache would fight it.
 	frame:SetDontSavePosition(true)
 
-	Place(frame, ParsePosition(saved.position))
+	local position = ParsePosition(saved.position)
+	local scalePercent = WidgetScale.ParsePercent(saved.scalePercent) or WidgetScale.DEFAULT_PERCENT
+	frame:SetScale(scalePercent / 100)
+	Place(frame, position)
 
 	frame:EnableMouse(true)
 	frame:SetMovable(true)
@@ -207,10 +223,14 @@ function Widget.Mount(pomodoro, saved, openOptions)
 	end)
 	frame:SetScript("OnDragStop", function(self)
 		self:StopMovingOrSizing()
+		-- GetCenter is in the frame's own coordinates; the saved centre is in UIParent's.
 		---@type number, number
 		local x, y = self:GetCenter()
-		saved.position = { x = x, y = y }
-		Place(self, saved.position)
+		---@type number
+		local scale = self:GetScale()
+		position = { x = x * scale, y = y * scale }
+		saved.position = position
+		Place(self, position)
 	end)
 
 	frame.PhaseLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -291,6 +311,21 @@ function Widget.Mount(pomodoro, saved, openOptions)
 
 	Refresh()
 	C_Timer.NewTicker(TICK_SECONDS, Refresh)
+
+	---@type WidgetScaleControl
+	return {
+		GetPercent = function()
+			return scalePercent
+		end,
+		---@param percent integer
+		SetPercent = function(percent)
+			assert(WidgetScale.ParsePercent(percent) == percent, "widget scale out of bounds: parse it first")
+			scalePercent = percent
+			saved.scalePercent = percent
+			frame:SetScale(percent / 100)
+			Place(frame, position)
+		end,
+	}
 end
 
 ns.Widget = Widget

@@ -9,6 +9,7 @@ All notable changes to BetterPlayTimer are listed here, newest first. The format
 - A small widget just left of the minimap shows the current phase (Play or Break) and its countdown, with Play, Stop, Restart, Skip and Options buttons. Drag it to move it; its position is saved for the whole account.
 - Phases default to 50 minutes of play and 5 minutes of break. When a phase ends you hear a sound and see a message in chat and in the middle of the screen, and the other phase waits for you to press Play.
 - Options > AddOns > BetterPlayTimer sets the length of each phase (1 to 180 minutes) and the sound played when it ends; you hear a sound as you pick it. The gear on the widget opens that page.
+- Options > AddOns > BetterPlayTimer also sets the widget's scale, from 50% to 200%. The widget resizes as you move the slider and stays where you put it.
 - A running timer keeps running through `/reload`. After you log out, it comes back stopped with the time that was left.
 - Skip moves on to the other phase (Play to Break, Break to Play) at its full length, stopped and without an alert.
 - `/bpt start`, `/bpt stop`, `/bpt restart` and `/bpt skip` (or the long form `/betterplaytimer`), for macros and key bindings.

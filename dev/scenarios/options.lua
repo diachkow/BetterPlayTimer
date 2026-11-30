@@ -1,12 +1,13 @@
--- Checks the page in Options > AddOns > BetterPlayTimer: the Options button opens it, and a
--- length and a sound changed through its settings reach the timer. A sound picked there plays
--- as a preview.
+-- Checks the page in Options > AddOns > BetterPlayTimer: the Options button opens it, a
+-- length and a sound changed through its settings reach the timer, and a new widget scale
+-- resizes the widget at once without moving it. A sound picked there plays as a preview.
 --
--- The values go through the same setting objects the slider and the dropdown use
--- (Settings.SetValue); dragging the slider itself isn't simulated. The play length is set
--- to 24.6, a value a dragged slider can pass between steps, which must round to 25.
+-- The values go through the same setting objects the sliders and the dropdown use
+-- (Settings.SetValue); dragging a slider itself isn't simulated. The play length is set
+-- to 24.6 and the scale to 148.7, values a dragged slider can pass between steps, which
+-- must round to 25 and 150.
 --
--- Puts both settings back and closes Options at the end; if it fails midway, check
+-- Puts all three settings back and closes Options at the end; if it fails midway, check
 -- `restored` in the result. Ends with the timer stopped at the full length of the phase it
 -- found. Closing Options makes the game save the key bindings in use, as it does whenever
 -- the player closes Options.
@@ -19,12 +20,38 @@ dev.Scenario(function(run)
 	-- The widget shows a change at its next tick (0.2 s).
 	local TICK = 0.5
 	local LENGTH, SOUND = "BETTERPLAYTIMER_PLAY_LENGTH", "BETTERPLAYTIMER_PLAY_SOUND"
+	local SCALE = "BETTERPLAYTIMER_WIDGET_SCALE"
 
 	--- The value of one of BetterPlayTimer's settings in Options.
 	---@param variable string
 	---@return number|string
 	local function Value(variable)
 		return Settings.GetValue(variable) --[[@as number|string]] -- why: BetterPlayTimer registers it at login, so it is never nil
+	end
+
+	---@param value number
+	---@return number
+	local function Tenths(value)
+		return math.floor(value * 10 + 0.5) / 10
+	end
+
+	--- Where the widget is on screen, in UIParent coordinates (which the widget's own scale
+	--- doesn't change), and what it is anchored by: its centre once dragged, or by default
+	--- its bottom-right corner beside the minimap. That anchor must not move with the scale.
+	---@return table
+	local function Placement()
+		local scale = widget:GetScale()
+		---@type number, number
+		local x, y = widget:GetCenter()
+		---@type string
+		local point = widget:GetPoint()
+		local anchor = point == "CENTER" and { x = x, y = y } or { x = widget:GetRight(), y = widget:GetBottom() }
+		return {
+			effectiveScale = Tenths(scale * 100) / 100,
+			point = point,
+			anchor = { x = Tenths(anchor.x * scale), y = Tenths(anchor.y * scale) },
+			size = { width = Tenths(widget:GetWidth() * scale), height = Tenths(widget:GetHeight() * scale) },
+		}
 	end
 
 	-- Every sound played from here on, in order; the hook lasts until the next reload.
@@ -67,18 +94,29 @@ dev.Scenario(function(run)
 		"expectedPreview",
 		newSound == "quest_complete" and SOUNDKIT.IG_QUEST_LIST_COMPLETE or SOUNDKIT.TELL_MESSAGE
 	)
+
+	-- 148.7 rounds to 150%; if the scale already is 150%, 123.4 rounds to 125%.
+	local oldScale = Value(SCALE)
+	local scaleInput = oldScale == 150 and 123.4 or 148.7
+	run:Record("scaleBefore", { setting = oldScale, placement = Placement() })
+	Settings.SetValue(SCALE, scaleInput)
+	run:Record("scaleAfterChange", { input = scaleInput, setting = Value(SCALE), placement = Placement() })
 	run:Wait(TICK)
 	run:Screenshot("options page after the changes")
 
 	Settings.SetValue(LENGTH, oldLength)
 	Settings.SetValue(SOUND, oldSound)
 	run:Wait(TICK)
-	run:Record("restored", { length = Value(LENGTH), sound = Value(SOUND) })
 	run:Record("countdownRestored", widget.Countdown:GetText())
 
 	HideUIPanel(SettingsPanel)
 	run:Wait(0.3)
 	run:Record("optionsClosed", not SettingsPanel:IsShown())
+	run:Screenshot("widget at the new scale")
+
+	Settings.SetValue(SCALE, oldScale)
+	run:Record("restored", { length = Value(LENGTH), sound = Value(SOUND), scale = Value(SCALE) })
+	run:Record("scaleRestored", Placement())
 
 	if widget.PhaseLabel:GetText() ~= startLabel then
 		run:Click(widget.SkipButton)
