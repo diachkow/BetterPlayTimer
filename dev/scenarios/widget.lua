@@ -1,6 +1,6 @@
--- Checks the widget: its five buttons, Play, Stop and Restart driving the countdown, a
--- tooltip on every button, and the Options button opening Options at BetterPlayTimer's
--- page, which it then closes.
+-- Checks the widget: its five square buttons edge to edge, Play, Stop and Restart driving
+-- the countdown, a tooltip on every button, and the Options button opening Options at
+-- BetterPlayTimer's page, which it then closes.
 --
 -- Changes no setting. It does reset the timer: it ends stopped at the full length of the
 -- phase it found. Closing Options makes the game save the key bindings in use, as it does
@@ -14,6 +14,20 @@ dev.Scenario(function(run)
 	run:Record("phase", widget.PhaseLabel:GetText())
 	run:Record("countdownAtLoad", widget.Countdown:GetText())
 	run:Record("size", { width = widget:GetWidth(), height = widget:GetHeight() })
+	-- Where each button starts, from the widget's left edge. Their art's transparent margins
+	-- overlap, so each starts 19 px after the one before (24 px buttons, 5 px overlap).
+	---@type table<string, number>
+	local buttonLefts = {}
+	for name, button in pairs({
+		play = widget.PlayButton,
+		stop = widget.StopButton,
+		restart = widget.RestartButton,
+		skip = widget.SkipButton,
+		options = widget.OptionsButton,
+	}) do
+		buttonLefts[name] = button:GetLeft() - widget:GetLeft()
+	end
+	run:Record("buttonLefts", buttonLefts)
 	run:Screenshot("widget at load")
 
 	-- Restart shows the full length; Play counts down; Stop holds the time.
@@ -50,6 +64,8 @@ dev.Scenario(function(run)
 	})
 	-- The Options tooltip is the last one shown.
 	run:Screenshot("options button tooltip")
+	Tooltip(widget.SkipButton)
+	run:Screenshot("skip button tooltip")
 	GameTooltip:Hide()
 
 	run:Click(widget.OptionsButton)

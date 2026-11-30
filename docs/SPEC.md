@@ -30,10 +30,10 @@ This file is temporary. It guides the first version and is deleted once v1 ships
 | Play | triangle | Starts or resumes counting the current phase. |
 | Stop | two parallel vertical bars | Stops counting. The current phase stays selected. |
 | Restart | circular arrow (an arrow inside a circle) | Time starts over in the same phase: the countdown resets to the phase's full length and waits for Play (owner's decision). |
-| Skip | right arrow | Moves on to the other phase (play to break, break to play) at its full length, stopped. No alert: the player chose to switch. Works while running, stopped or paused for AFK; an AFK pause ends with it, so the return doesn't start the new phase. Pressing it again switches back. The tooltip names the phase it skips to. |
+| Skip | two right arrows (fast-forward), unlike Play's single arrow | Moves on to the other phase (play to break, break to play) at its full length, stopped. No alert: the player chose to switch. Works while running, stopped or paused for AFK; an AFK pause ends with it, so the return doesn't start the new phase. Pressing it again switches back. The tooltip names the phase it skips to. |
 | Options | gear | Opens Options > AddOns > BetterPlayTimer. In combat, where the game can't open Options, it says so in chat instead. |
 
-Icons should be in Warcraft style, reusing Blizzard game textures where suitable ones exist. Original art can come later. The owner leaves the choice of textures to the agent; each one must exist in the Forever client. All five buttons share one round style, the world map's round button (a dark disc in a gold ring) with a yellow symbol inside, so the gear matches the others (owner's request).
+Icons should be in Warcraft style, reusing Blizzard game textures where suitable ones exist. Original art can come later. The owner leaves the choice of textures to the agent; each one must exist in the Forever client. All five buttons share the Stopwatch's square style: a small dark square in a thin gold rim with a yellow symbol, packed edge to edge, with room around the group (owner's request; a round world map style was tried and rejected). Play and Stop are the Stopwatch's own art; Restart, Skip and Options draw their symbol on Blizzard's blank square of the same style, the gear tinted gold.
 
 ### Persistence
 

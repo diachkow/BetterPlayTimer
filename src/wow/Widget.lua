@@ -23,54 +23,66 @@ local Widget = {}
 ---@class WidgetSaved
 ---@field position any A WidgetPosition, or anything else (missing, hand-edited) for the default.
 
---- A round button: a dark disc, a glyph and a gold ring.
----@class BetterPlayTimerRoundButton: Button
----@field Icon Texture The glyph.
+--- A button made of a blank square and a glyph drawn on it.
+---@class BetterPlayTimerGlyphButton: Button
+---@field Glyph Frame Holds the glyph's textures, centred on the square.
 
 --- The widget's frame. Its global name lets the dev harness's scenarios reach it.
 ---@class BetterPlayTimerWidgetFrame: Frame
 ---@field PhaseLabel FontString
 ---@field Countdown FontString
----@field PlayButton BetterPlayTimerRoundButton
----@field StopButton BetterPlayTimerRoundButton
----@field RestartButton BetterPlayTimerRoundButton
----@field SkipButton BetterPlayTimerRoundButton
----@field OptionsButton BetterPlayTimerRoundButton
+---@field PlayButton Button
+---@field StopButton Button
+---@field RestartButton BetterPlayTimerGlyphButton
+---@field SkipButton BetterPlayTimerGlyphButton
+---@field OptionsButton BetterPlayTimerGlyphButton
 
--- Often enough that the countdown never looks late; C_Timer keeps running while Alt+Z
--- hides UIParent, where a frame's OnUpdate would stop.
-local TICK_SECONDS = 0.2
-
--- Layout, in pixels. The padding keeps the content clear of the tooltip border.
+-- Look, in pixels. Tune these from a screenshot.
+-- From the tooltip border to the text and to the buttons.
 local PADDING_X = 12
 local PADDING_Y = 10
 local LABEL_GAP = 3
 -- Wide enough for the longest countdown, "180:00", so the buttons never move.
 local TEXT_WIDTH = 58
-local TEXT_TO_BUTTONS = 14
+local TEXT_TO_BUTTONS = 12
 local BUTTON_SIZE = 24
-local BUTTON_GAP = 4
+-- The button art has transparent margins, so neighbours overlap by this much to touch, as
+-- the Stopwatch's do (Blizzard_TimeManager.xml).
+local BUTTON_OVERLAP = 5
+-- The glyphs on the blank square. The square's face sits a pixel left of its centre, which is
+-- why Blizzard's own glyph buttons (LFGList.xml's RefreshButton) shift their icon by -1.
+local GLYPH_X = -1
+local RESTART_SIZE = 12
+local GEAR_SIZE = 14
+local SKIP_ARROW_SIZE = 10
+-- How far apart the centres of Skip's two arrows are.
+local SKIP_ARROW_SPREAD = 5
+
 local BUTTON_COUNT = 5
+-- Often enough that the countdown never looks late; C_Timer keeps running while Alt+Z
+-- hides UIParent, where a frame's OnUpdate would stop.
+local TICK_SECONDS = 0.2
 
--- The round button is Blizzard's WorldMapTrackingPinButtonTemplate
--- (Blizzard_WorldMap/Blizzard_WorldMapTemplates.xml), drawn at BUTTON_SIZE instead of the
--- template's 32 pixels. The numbers below are the template's, in its 32-pixel units.
-local DESIGN_SIZE = 32
-local SCALE = BUTTON_SIZE / DESIGN_SIZE
-local DISC = [[Interface\Minimap\UI-Minimap-Background]]
-local DISC_SIZE, DISC_X, DISC_Y = 25, 3, -4
-local RING = [[Interface\Minimap\MiniMap-TrackingBorder]]
--- The ring sits in the top-left of its texture, so the texture hangs past the button.
-local RING_SIZE = 54
-local HIGHLIGHT = [[Interface\Minimap\UI-Minimap-ZoomButton-Highlight]]
--- The centre of the template's 20-pixel icon at (7, -6).
-local ICON_X, ICON_Y = 17, -16
-
--- Glyph sizes, in the same 32-pixel units. The Stopwatch's round button art brings its own
--- rim and dark face; drawn this large, the ring covers that rim, so only the symbol shows.
-local STOPWATCH_ART_SIZE = 30
-local GEAR_SIZE = 18
-local TRIANGLE_SIZE = 14
+-- Play and Stop are the Stopwatch's own button art: a dark square in a thin gold rim, with a
+-- yellow glyph (Blizzard_TimeManager.xml and .lua).
+local PLAY = [[Interface\Buttons\UI-SpellbookIcon-NextPage-Up]]
+local STOP = [[Interface\TimeManager\PauseButton]]
+-- The other buttons are built the way the Group Finder builds its Refresh button
+-- (Blizzard_GroupFinder/Mainline/LFGList.xml): Blizzard's blank square of the same style,
+-- with a glyph on it.
+local SQUARE_UP = [[Interface\Buttons\UI-SquareButton-Up]]
+local SQUARE_DOWN = [[Interface\Buttons\UI-SquareButton-Down]]
+local HIGHLIGHT = [[Interface\Buttons\UI-Common-MouseHilight]]
+-- The Refresh button's circular arrow.
+local RESTART = [[Interface\Buttons\UI-RefreshButton]]
+-- Skip is two of the yellow arrows Blizzard draws on its square buttons
+-- (UIPanelSquareButton), side by side: fast-forward, unlike Play's single arrow.
+local ARROWS = [[Interface\Buttons\SquareButtonTextures]]
+-- SQUARE_BUTTON_TEXCOORDS.RIGHT (Blizzard_UIPanelTemplates/Shared/UIPanelTemplatesShared.lua).
+local ARROW_RIGHT = { 0.421875, 0.234375, 0.015625, 0.203125 }
+-- The equipment manager's gear (Camelot/PaperDollFrame.xml), grey in its art: tinted with
+-- the game's gold so it matches the yellow glyphs.
+local GEAR = [[Interface\WorldMap\GEAR_64GREY]]
 
 ---@param saved any
 ---@return WidgetPosition?
@@ -112,55 +124,65 @@ local function AddTooltip(button, title, description)
 	button:SetScript("OnLeave", GameTooltip_Hide)
 end
 
---- Places the glyph at the centre of the ring, `offset` pixels down-right while pressed.
----@param icon Texture
----@param offset number
-local function PlaceIcon(icon, offset)
-	icon:SetPoint("CENTER", icon:GetParent(), "TOPLEFT", ICON_X * SCALE + offset, ICON_Y * SCALE - offset)
-end
-
---- A round button in the style of the world map's: the glyph sits on a dark disc inside a
---- gold ring, moves down-right by a pixel while pressed, and the disc glows under the mouse.
---- The caller sets the glyph's texture or atlas.
----@param parent Frame
----@param iconSize number The glyph's side, in the template's 32-pixel units.
----@return BetterPlayTimerRoundButton
-local function CreateRoundButton(parent, iconSize)
-	local button = CreateFrame("Button", nil, parent) --[[@as BetterPlayTimerRoundButton]] -- why: Icon is added below
-	button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
-
-	local disc = button:CreateTexture(nil, "BACKGROUND")
-	disc:SetTexture(DISC)
-	disc:SetSize(DISC_SIZE * SCALE, DISC_SIZE * SCALE)
-	disc:SetPoint("TOPLEFT", DISC_X * SCALE, DISC_Y * SCALE)
-
-	button.Icon = button:CreateTexture(nil, "ARTWORK")
-	button.Icon:SetSize(iconSize * SCALE, iconSize * SCALE)
-	PlaceIcon(button.Icon, 0)
-
-	local ring = button:CreateTexture(nil, "OVERLAY")
-	ring:SetTexture(RING)
-	ring:SetSize(RING_SIZE * SCALE, RING_SIZE * SCALE)
-	ring:SetPoint("TOPLEFT")
-
-	button:SetHighlightTexture(HIGHLIGHT, "ADD")
-	button:SetScript("OnMouseDown", function(self)
-		PlaceIcon(self.Icon, 1)
-	end)
-	button:SetScript("OnMouseUp", function(self)
-		PlaceIcon(self.Icon, 0)
-	end)
-	return button
-end
-
---- A round button showing one of the Stopwatch's buttons (Blizzard_TimeManager.xml).
+--- A button showing one of the Stopwatch's whole button textures. As there, it glows under
+--- the mouse; the art moves down-right by a pixel while pressed.
 ---@param parent Frame
 ---@param file string
----@return BetterPlayTimerRoundButton
-local function CreateStopwatchButton(parent, file)
-	local button = CreateRoundButton(parent, STOPWATCH_ART_SIZE)
-	button.Icon:SetTexture(file)
+---@return Button
+local function CreateArtButton(parent, file)
+	local button = CreateFrame("Button", nil, parent)
+	button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+	button:SetNormalTexture(file)
+	button:SetPushedTexture(file)
+	local pushed = button:GetPushedTexture()
+	pushed:ClearAllPoints()
+	pushed:SetPoint("TOPLEFT", 1, -1)
+	pushed:SetPoint("BOTTOMRIGHT", 1, -1)
+	button:SetHighlightTexture(HIGHLIGHT, "ADD")
 	return button
+end
+
+--- Centres the glyph on the square's face, `offset` pixels down-left while pressed: the
+--- pressed square's face moves that way, and Blizzard's glyph buttons move their icon with it.
+---@param glyph Frame
+---@param offset number
+local function PlaceGlyph(glyph, offset)
+	glyph:SetPoint("CENTER", GLYPH_X - offset, -offset)
+end
+
+--- A blank square button that matches the Stopwatch's: the square has its own pressed art,
+--- and the glyph moves with it. The caller adds the glyph's textures to `Glyph`.
+---@param parent Frame
+---@return BetterPlayTimerGlyphButton
+local function CreateGlyphButton(parent)
+	local button = CreateFrame("Button", nil, parent) --[[@as BetterPlayTimerGlyphButton]] -- why: Glyph is added below
+	button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+	button:SetNormalTexture(SQUARE_UP)
+	button:SetPushedTexture(SQUARE_DOWN)
+	button:SetHighlightTexture(HIGHLIGHT, "ADD")
+	-- A child frame draws above the square, and takes no mouse input of its own.
+	button.Glyph = CreateFrame("Frame", nil, button)
+	button.Glyph:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+	PlaceGlyph(button.Glyph, 0)
+	button:SetScript("OnMouseDown", function(self)
+		PlaceGlyph(self.Glyph, 1)
+	end)
+	button:SetScript("OnMouseUp", function(self)
+		PlaceGlyph(self.Glyph, 0)
+	end)
+	return button
+end
+
+--- Adds one texture of a glyph, `x` pixels right of the glyph's centre.
+---@param button BetterPlayTimerGlyphButton
+---@param size number
+---@param x number
+---@return Texture
+local function AddGlyphTexture(button, size, x)
+	local texture = button.Glyph:CreateTexture(nil, "ARTWORK")
+	texture:SetSize(size, size)
+	texture:SetPoint("CENTER", x, 0)
+	return texture
 end
 
 --- Creates the widget, shows it and starts ticking `pomodoro`.
@@ -169,11 +191,12 @@ end
 ---@param openOptions fun() Called by the Options button: opens the addon's page in Options.
 function Widget.Mount(pomodoro, saved, openOptions)
 	local frame = CreateFrame("Frame", "BetterPlayTimerFrame", UIParent, "TooltipBorderedFrameTemplate") --[[@as BetterPlayTimerWidgetFrame]] -- why: the fields are added below
-	local buttonsWidth = BUTTON_COUNT * BUTTON_SIZE + (BUTTON_COUNT - 1) * BUTTON_GAP
+	local buttonsWidth = BUTTON_COUNT * BUTTON_SIZE - (BUTTON_COUNT - 1) * BUTTON_OVERLAP
 	frame:SetWidth(PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + buttonsWidth + PADDING_X)
 	frame:SetClampedToScreen(true)
 	-- We save the position ourselves; the client's layout cache would fight it.
 	frame:SetDontSavePosition(true)
+
 	Place(frame, ParsePosition(saved.position))
 
 	frame:EnableMouse(true)
@@ -226,23 +249,30 @@ function Widget.Mount(pomodoro, saved, openOptions)
 		end)
 	end
 
-	-- Play is a triangle on the world map's plate: the voice chat test's play symbol
-	-- (Blizzard_SettingsDefinitions_Shared/Audio.xml). Stop and Restart are the Stopwatch's;
-	-- Skip is the arrow the Stopwatch shows on its play button. The gear is the quest log's
-	-- settings button (UIPanelIconDropdownButtonTemplate).
-	frame.PlayButton = CreateRoundButton(frame, TRIANGLE_SIZE)
-	frame.PlayButton.Icon:SetTexture([[Interface\OptionsFrame\VoiceChat-Play]])
-	frame.StopButton = CreateStopwatchButton(frame, [[Interface\TimeManager\PauseButton]])
-	frame.RestartButton = CreateStopwatchButton(frame, [[Interface\TimeManager\ResetButton]])
-	frame.SkipButton = CreateStopwatchButton(frame, [[Interface\Buttons\UI-SpellbookIcon-NextPage-Up]])
-	frame.OptionsButton = CreateRoundButton(frame, GEAR_SIZE)
-	frame.OptionsButton.Icon:SetAtlas("questlog-icon-setting")
+	frame.PlayButton = CreateArtButton(frame, PLAY)
+	frame.StopButton = CreateArtButton(frame, STOP)
 
-	---@type BetterPlayTimerRoundButton[]
+	frame.RestartButton = CreateGlyphButton(frame)
+	AddGlyphTexture(frame.RestartButton, RESTART_SIZE, 0):SetTexture(RESTART)
+
+	frame.SkipButton = CreateGlyphButton(frame)
+	for _, x in ipairs({ -SKIP_ARROW_SPREAD / 2, SKIP_ARROW_SPREAD / 2 }) do
+		local arrow = AddGlyphTexture(frame.SkipButton, SKIP_ARROW_SIZE, x)
+		arrow:SetTexture(ARROWS)
+		arrow:SetTexCoord(unpack(ARROW_RIGHT))
+	end
+
+	frame.OptionsButton = CreateGlyphButton(frame)
+	local gear = AddGlyphTexture(frame.OptionsButton, GEAR_SIZE, 0)
+	gear:SetTexture(GEAR)
+	gear:SetDesaturated(true)
+	gear:SetVertexColor(NORMAL_FONT_COLOR:GetRGB())
+
+	---@type Button[]
 	local buttons = { frame.PlayButton, frame.StopButton, frame.RestartButton, frame.SkipButton, frame.OptionsButton }
 	assert(#buttons == BUTTON_COUNT, "BUTTON_COUNT must match the buttons, or the widget's width is off")
 	for i, button in ipairs(buttons) do
-		local left = PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + (i - 1) * (BUTTON_SIZE + BUTTON_GAP)
+		local left = PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + (i - 1) * (BUTTON_SIZE - BUTTON_OVERLAP)
 		button:SetPoint("LEFT", frame, "LEFT", left, 0)
 	end
 
