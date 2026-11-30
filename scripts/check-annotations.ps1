@@ -13,30 +13,31 @@ param([string[]] $Paths = @('src', 'dev', 'tests'))
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
-$named = '^\s*(?:local\s+)?function\s+[\w.:]+\s*\(([^)]*)\)'
-$assigned = '^\s*(?:local\s+)?[\w.:\[\]"]+\s*=\s*function\s*\(([^)]*)\)'
+# A definition starts a line: `function A.B(`, `local function f(`, `A.B = function(` or
+# `local f = function(`. The pattern runs over the whole file and `[^)]*` also matches line
+# breaks, so a parameter list that StyLua wrapped over several lines is still checked.
+$definition = [regex] '(?m)^[ \t]*(?:(?:local[ \t]+)?function[ \t]+[\w.:]+|(?:local[ \t]+)?[\w.:\[\]"]+[ \t]*=[ \t]*function)[ \t]*\(([^)]*)\)'
 $problems = 0
 
 $files = Get-ChildItem -Path $Paths -Recurse -Filter '*.lua' -ErrorAction SilentlyContinue |
 	Where-Object { $_.FullName -notmatch '[\\/]tests[\\/]support[\\/]luaunit\.lua$' }
 
 foreach ($file in $files) {
-	$lines = Get-Content -LiteralPath $file.FullName
-	for ($i = 0; $i -lt $lines.Count; $i++) {
-		$match = [regex]::Match($lines[$i], $named)
-		if (-not $match.Success) { $match = [regex]::Match($lines[$i], $assigned) }
-		if (-not $match.Success) { continue }
+	$text = [IO.File]::ReadAllText($file.FullName) -replace "`r`n", "`n"
+	$lines = $text -split "`n"
+	foreach ($match in $definition.Matches($text)) {
+		$line = $text.Substring(0, $match.Index).Split("`n").Count - 1 # 0-based
 
 		# The doc block is the run of `---` lines directly above the definition.
 		$doc = @()
-		for ($j = $i - 1; $j -ge 0 -and $lines[$j] -match '^\s*---'; $j--) { $doc += $lines[$j] }
+		for ($j = $line - 1; $j -ge 0 -and $lines[$j] -match '^\s*---'; $j--) { $doc += $lines[$j] }
 
 		$params = $match.Groups[1].Value -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -ne 'self' }
 		foreach ($name in $params) {
 			$pattern = '^\s*---@param\s+' + [regex]::Escape($name) + '[\s?]'
 			if (-not ($doc | Where-Object { $_ -match $pattern })) {
 				$relative = Resolve-Path -Relative $file.FullName
-				Write-Host "${relative}:$($i + 1): missing ---@param for '$name'"
+				Write-Host "${relative}:$($line + 1): missing ---@param for '$name'"
 				$problems++
 			}
 		}
