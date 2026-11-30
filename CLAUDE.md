@@ -54,6 +54,12 @@ A change is done when:
 3. Player-visible changes have an entry under "Unreleased" in `CHANGELOG.md`.
 4. `README.md` is updated when behaviour changes. New ideas go to `ROADMAP.md`, not into the code.
 
+### Releases
+
+- Releases follow the `release` skill: a pushed `vX.Y.Z` tag publishes to CurseForge and GitHub Releases through `.github/workflows/release.yml` (BigWigs packager). `-beta.N` and `-alpha.N` tags go to those channels.
+- `CHANGELOG.md` is written by hand (Keep a Changelog) and uploaded as the release notes.
+- The owner's one-time CurseForge steps are in `docs/CURSEFORGE_SETUP.md`.
+
 ### Git
 
 - Work on `main` directly; no branches for now. Commit and push without asking.

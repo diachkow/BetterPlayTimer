@@ -1,0 +1,46 @@
+name: Release
+
+# Pushing a tag like v1.2.0 (release), v1.2.0-beta.1 (beta) or v1.2.0-alpha.1 (alpha)
+# packages the addon and uploads it to CurseForge and GitHub Releases.
+# Running the workflow by hand ("Run workflow", or `gh workflow run release.yml`) is a dry
+# run: it builds the zip and attaches it to the run as an artifact, uploading nothing.
+# See .claude/skills/release/SKILL.md and docs/CURSEFORGE_SETUP.md.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the GitHub release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the packager reads the tag history
+
+      - uses: actions/cache@v6
+        with:
+          path: .types
+          key: types-${{ hashFiles('scripts/fetch-types.ps1') }}
+
+      - uses: jdx/mise-action@v5
+
+      # Never publish a build that fails the checks.
+      - run: mise run check
+
+      - uses: BigWigsMods/packager@v2
+        with:
+          args: ${{ github.event_name == 'workflow_dispatch' && '-d' || '' }}
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: .release/*.zip

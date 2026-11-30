@@ -1,0 +1,18 @@
+# BigWigs packager settings. Dotfiles and dot-folders (.github, .claude, .types, ...) are
+# never packaged; this list drops the remaining development files.
+package-as: BetterPlayTimer
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - CLAUDE.md
+  - README.md
+  - ROADMAP.md
+  - dev
+  - docs
+  - mise.toml
+  - scripts
+  - stylua.toml
+  - tests
