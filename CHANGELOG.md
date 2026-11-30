@@ -10,3 +10,4 @@ All notable changes to BetterPlayTimer are listed here, newest first. The format
 - Phases default to 50 minutes of play and 5 minutes of break. When a phase ends you hear a sound and see a message in chat and in the middle of the screen, and the other phase waits for you to press Play.
 - The gear opens a settings window for the length of each phase (1 to 180 minutes) and the sound played when it ends.
 - A running timer keeps running through `/reload`. After you log out, it comes back stopped with the time that was left.
+- `/bpt start`, `/bpt stop` and `/bpt restart` (or the long form `/betterplaytimer`), for macros and key bindings.

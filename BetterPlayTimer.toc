@@ -15,4 +15,5 @@ src\wow\Strings.lua
 src\wow\Alerts.lua
 src\wow\SettingsWindow.lua
 src\wow\Widget.lua
+src\wow\Slash.lua
 src\Main.lua

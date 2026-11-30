@@ -30,6 +30,7 @@ local function Start(isReloadingUi)
 		isReloadingUi and "reload" or "login"
 	)
 	ns.Widget.Mount(service, db, ns.SettingsWindow.Mount(service))
+	ns.Slash.Register(service)
 	saved, pomodoro = db, service
 end
 

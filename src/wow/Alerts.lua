@@ -48,7 +48,7 @@ for _, key in ipairs(Alerts.SOUNDS.keys) do
 end
 
 --- Plays one of the catalog's sounds, for an alert or as a preview in the settings window.
---- No channel is given, like Blizzard's alarm clock: it follows the Sound Effects volume.
+--- No channel is given, like Blizzard's alarm clock, so it plays on the default UI sound channel.
 ---@param key string One of Alerts.SOUNDS.keys.
 function Alerts.PlaySound(key)
 	PlaySound(assert(SOUND_KITS[key], "unknown sound key"))
