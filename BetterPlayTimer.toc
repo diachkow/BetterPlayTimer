@@ -10,4 +10,6 @@ src\domain\Duration.lua
 src\domain\Settings.lua
 src\domain\Timer.lua
 src\app\Pomodoro.lua
+src\wow\Strings.lua
+src\wow\Alerts.lua
 src\Main.lua
