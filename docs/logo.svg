@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>BetterPlayTimer</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#2e2318"/>
+      <stop offset="1" stop-color="#0b0806"/>
+    </radialGradient>
+    <radialGradient id="face" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#2a2019"/>
+      <stop offset="1" stop-color="#0f0b08"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#fff2b0"/>
+      <stop offset="0.3" stop-color="#e8b84a"/>
+      <stop offset="0.6" stop-color="#9c6418"/>
+      <stop offset="0.82" stop-color="#f0c860"/>
+      <stop offset="1" stop-color="#5e3c0d"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8a3d"/>
+      <stop offset="1" stop-color="#c8281c"/>
+    </linearGradient>
+    <linearGradient id="rest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9be36a"/>
+      <stop offset="1" stop-color="#3f9a2f"/>
+    </linearGradient>
+    <radialGradient id="tomato" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#ff7a55"/>
+      <stop offset="0.45" stop-color="#df3322"/>
+      <stop offset="1" stop-color="#6e0f08"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2f7d2a"/>
+      <stop offset="1" stop-color="#8fdc5c"/>
+    </linearGradient>
+    <radialGradient id="stud" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#fff2b0"/>
+      <stop offset="0.5" stop-color="#c8902c"/>
+      <stop offset="1" stop-color="#4a2f08"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <path id="leafShape" d="M0 0 C30 -16 72 -10 112 18 C66 26 28 18 0 0 Z"/>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <!-- Gold frame -->
+  <circle cx="512" cy="512" r="440" fill="url(#face)"/>
+  <circle cx="512" cy="512" r="440" fill="none" stroke="url(#gold)" stroke-width="56"/>
+  <circle cx="512" cy="512" r="468" fill="none" stroke="#241604" stroke-width="5"/>
+  <circle cx="512" cy="512" r="412" fill="none" stroke="#241604" stroke-width="5"/>
+  <circle cx="512" cy="512" r="458" fill="none" stroke="#fff6c8" stroke-width="3" opacity="0.45"/>
+
+  <!-- Studs at the four points -->
+  <g fill="url(#stud)" stroke="#241604" stroke-width="4">
+    <circle cx="512" cy="72" r="20"/>
+    <circle cx="952" cy="512" r="20"/>
+    <circle cx="512" cy="952" r="20"/>
+    <circle cx="72" cy="512" r="20"/>
+  </g>
+
+  <!-- Phase ring: a long play phase, then a short break -->
+  <g transform="rotate(-90 512 512)" fill="none" stroke-width="36" stroke-linecap="round">
+    <circle cx="512" cy="512" r="360" stroke="#000" stroke-opacity="0.45" stroke-width="48"/>
+    <circle cx="512" cy="512" r="360" pathLength="360" stroke="url(#play)"
+            stroke-dasharray="315 45" stroke-dashoffset="-5"/>
+    <circle cx="512" cy="512" r="360" pathLength="360" stroke="url(#rest)"
+            stroke-dasharray="19 341" stroke-dashoffset="-333"/>
+  </g>
+
+  <!-- Hour dots -->
+  <g fill="#d9a441" opacity="0.7">
+    <circle cx="512" cy="202" r="7"/>
+    <circle cx="667" cy="244" r="7"/>
+    <circle cx="780" cy="357" r="7"/>
+    <circle cx="822" cy="512" r="7"/>
+    <circle cx="780" cy="667" r="7"/>
+    <circle cx="667" cy="780" r="7"/>
+    <circle cx="512" cy="822" r="7"/>
+    <circle cx="357" cy="780" r="7"/>
+    <circle cx="244" cy="667" r="7"/>
+    <circle cx="202" cy="512" r="7"/>
+    <circle cx="244" cy="357" r="7"/>
+    <circle cx="357" cy="244" r="7"/>
+  </g>
+
+  <!-- Tomato -->
+  <ellipse cx="512" cy="748" rx="170" ry="20" fill="#000" opacity="0.55" filter="url(#blur)"/>
+  <path d="M512 396 C592 362 716 392 722 532 C728 664 624 744 512 744 C400 744 296 664 302 532 C308 392 432 362 512 396 Z"
+        fill="url(#tomato)" stroke="#3d0703" stroke-width="7"/>
+  <g fill="none" stroke="#5a0a05" stroke-width="5" stroke-linecap="round" opacity="0.35">
+    <path d="M470 420 C420 500 420 640 476 730"/>
+    <path d="M554 420 C604 500 604 640 548 730"/>
+  </g>
+  <ellipse cx="420" cy="486" rx="62" ry="34" fill="#fff" opacity="0.35"
+           transform="rotate(-35 420 486)" filter="url(#blur)"/>
+  <ellipse cx="410" cy="480" rx="22" ry="12" fill="#fff" opacity="0.6" transform="rotate(-35 410 480)"/>
+
+  <!-- Leaves and stem -->
+  <g stroke="#173d14" stroke-width="5" stroke-linejoin="round" fill="url(#leaf)">
+    <use href="#leafShape" transform="translate(512 400) rotate(-8)"/>
+    <use href="#leafShape" transform="translate(512 400) rotate(40)"/>
+    <use href="#leafShape" transform="translate(512 400) rotate(140) scale(1 -1)"/>
+    <use href="#leafShape" transform="translate(512 400) rotate(188) scale(1 -1)"/>
+    <use href="#leafShape" transform="translate(512 400) rotate(90) scale(0.7)"/>
+  </g>
+  <path d="M512 404 C510 368 516 340 540 318" fill="none" stroke="#173d14" stroke-width="30" stroke-linecap="round"/>
+  <path d="M512 404 C510 368 516 340 540 318" fill="none" stroke="#5fae3e" stroke-width="18" stroke-linecap="round"/>
+</svg>
