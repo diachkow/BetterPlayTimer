@@ -12,4 +12,5 @@ src\domain\Timer.lua
 src\app\Pomodoro.lua
 src\wow\Strings.lua
 src\wow\Alerts.lua
+src\wow\SettingsWindow.lua
 src\Main.lua

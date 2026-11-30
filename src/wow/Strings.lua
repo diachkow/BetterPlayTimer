@@ -26,7 +26,6 @@ local Strings = {
 	RESTART_TOOLTIP = "Reset this phase to its full length. Press Play to start it.",
 	SETTINGS = "Settings",
 	SETTINGS_TOOLTIP = "Phase lengths and alert sounds.",
-	DRAG_HINT = "Drag to move.",
 
 	SLASH_USAGE = "Usage: /bpt start | stop | restart",
 
