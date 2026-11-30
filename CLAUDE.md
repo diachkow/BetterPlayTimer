@@ -65,6 +65,13 @@ A change is done when:
 3. Player-visible changes have an entry under "Unreleased" in `CHANGELOG.md`.
 4. `README.md` is updated when behaviour changes. New ideas go to `ROADMAP.md`, not into the code.
 
+### Shared setup
+
+- This repo's tooling comes from the `create-wow-addon` skill (`~\.claude\skills\create-wow-addon\`). Its `template/` holds every generic file, with placeholders in place of project facts.
+- When you change something generic, make the same change in `template/`. Generic means the scripts, workflows, `mise.toml`, `.luarc.json`, `stylua.toml`, `.pkgmeta`, the dev harness, the project skills, or the generic rules in this file.
+- After such a change, prove the template still works: scaffold it into the scratchpad and run `mise run check` there. A lesson learned the hard way also goes into the skill's "Hard-won lessons".
+- Project-specific content stays here only: features, the spec, README text, scenarios.
+
 ### Releases
 
 - Releases follow the `release` skill: a pushed `vX.Y.Z` tag publishes to CurseForge and GitHub Releases through `.github/workflows/release.yml` (BigWigs packager). `-beta.N` and `-alpha.N` tags go to those channels.
