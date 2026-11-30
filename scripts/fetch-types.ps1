@@ -33,7 +33,9 @@ foreach ($source in $sources) {
 	}
 
 	Write-Host "Fetching $($source.Name) @ $($source.Commit.Substring(0, 8))"
+	# One retry: a 50 MB shallow fetch occasionally fails on a network hiccup.
 	git -C $dir fetch --quiet --depth 1 origin $source.Commit
+	if ($LASTEXITCODE -ne 0) { git -C $dir fetch --quiet --depth 1 origin $source.Commit }
 	if ($LASTEXITCODE -ne 0) { throw "git fetch failed for $($source.Name)" }
 	git -C $dir -c advice.detachedHead=false checkout --quiet --force FETCH_HEAD
 	if ($LASTEXITCODE -ne 0) { throw "git checkout failed for $($source.Name)" }
