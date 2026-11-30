@@ -20,7 +20,11 @@ Paths default to `C:\Games\World of Warcraft\_forever_`. Override with `WOW_FORE
 
 ## Ground rules
 
-- **The owner plays on this machine.** Before any reload, run `mise run wow:shot` and read the image. Reload only when a character is in the world and idle: not in combat, not on a loading screen, not in a cutscene, not typing in chat. If you're not sure, ask the owner and wait for a reply.
+- **The owner plays on this machine, and a reload interrupts them.**
+  - Ask the owner before the first reload of a session, and wait for their go.
+  - Before every later run, send a one-line notice: what you're about to run and roughly how long it takes.
+  - Before any reload, run `mise run wow:shot` and read the image. Reload only when a character is in the world and idle: not in combat, not on a loading screen, not in a cutscene, not typing in chat.
+  - If you're not sure, ask the owner and wait for a reply.
 - Never start the game, log in or choose a character. If WoW isn't running (exit code 2), ask the owner.
 - The reload key (with its one-time chat fallback) is the only input you send to the game. Clicks and slash commands run inside the scenario, through the harness.
 - **Never change the owner's persistent client state** from the harness or a scenario: key bindings (`SetBinding`, `SaveBindings`, `LoadBindings`), CVars, macros, other addons' SavedVariables. Use session-only APIs such as `SetOverrideBinding`. A scenario that changes BetterPlayTimer's own settings must put them back. (An early harness called `SaveBindings` during `ADDON_LOADED`, which moved the owner's character onto a fresh default binding set.)
@@ -30,7 +34,7 @@ Paths default to `C:\Games\World of Warcraft\_forever_`. Override with `WOW_FORE
 ## First-time setup
 
 1. `mise run wow:link`.
-2. Check with `wow:shot` that it's safe, then `mise run wow:run -- dev/scenarios/smoke.lua`.
+2. Ask the owner for a go, check with `wow:shot` that it's safe, then `mise run wow:run -- dev/scenarios/smoke.lua`.
    - The client picks up the new addon folders on `/reload`. If they don't load, ask the owner to restart the client and enable **BetterPlayTimer** and **BetterPlayTimer (dev harness)** in the AddOns list.
    - On this first run the reload key isn't bound yet, so the script waits 20 s and then types `/reload` into chat. That's expected.
 3. The smoke run must report `status = "finished"`, `addonLoaded = true` and no errors.
@@ -39,7 +43,7 @@ Paths default to `C:\Games\World of Warcraft\_forever_`. Override with `WOW_FORE
 
 1. `mise run check` passes.
 2. Write or update a scenario in `dev/scenarios/<feature>.lua` and commit it with the feature: it is that feature's in-game regression check.
-3. `mise run wow:shot`, then look: is it safe to reload?
+3. Ask the owner for a go if this is the session's first reload; otherwise send a one-line notice. Then `mise run wow:shot` and look: is it safe to reload?
 4. `mise run wow:run -- dev/scenarios/<feature>.lua`.
 5. Read the printed result:
    - `status` is `"finished"`. Otherwise `failure` says what stopped the scenario.
