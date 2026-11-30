@@ -6,4 +6,5 @@
 ## X-License: MIT
 ## X-Curse-Project-ID: 1842924
 
+src\domain\Duration.lua
 src\Main.lua
