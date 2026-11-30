@@ -1,0 +1,62 @@
+# BetterPlayTimer
+
+A Pomodoro-style timer addon for World of Warcraft: Forever (TOC `## Interface: 16001`, game type `camelot`). It alternates play and break phases, alerts the player at each switch, and uses the native Warcraft UI look.
+
+- What to build: [docs/SPEC.md](docs/SPEC.md). Temporary: it is deleted once v1 ships.
+- What the addon is, for players: [README.md](README.md). Future ideas: [ROADMAP.md](ROADMAP.md).
+- The owner knows Lua (Neovim plugins) but is new to WoW addons: explain WoW-specific mechanics when they matter.
+
+## Commands
+
+All tools are pinned in `mise.toml`. Run tasks with `mise run <task>`.
+
+| Task | What it does |
+| --- | --- |
+| `check` | Everything CI runs: `format:check`, `lint`, `test`. Must pass before every commit. |
+| `format` | Formats all Lua files with StyLua. |
+| `lint` | LuaLS at full strictness for the addon (WoW environment, Lua 5.1) and for `tests/` (LuaJIT), then the annotation check. |
+| `test` | Unit tests: LuaJIT + luaunit, every `tests/**/*_test.lua`. |
+| `types` | Clones the WoW type definitions into `.types/` at the commits pinned in `scripts/fetch-types.ps1`. |
+
+## Layout
+
+```
+BetterPlayTimer.toc     load order of the addon's files
+src/domain/             Domain Modules: pure Lua, no WoW API
+src/app/                Application Service (Pomodoro) and the ports it defines
+src/wow/                Adapters: the only code that calls the WoW API
+src/Main.lua            composition root: events and wiring
+tests/                  unit tests for domain/ and app/ (tests/support: luaunit)
+scripts/                PowerShell behind the mise tasks
+.types/                 fetched type definitions and the Forever UI source (git-ignored)
+.claude/skills/         skills this project relies on
+```
+
+## Rules
+
+### Code
+
+- Lua code follows the `coding-standards` skill: the four layers above, errors as values, parsing at the edge, Blizzard naming, `ns` as the shared namespace with no `init.lua`.
+- Design modules with the `codebase-design` vocabulary, and make the smallest complete change (`ponytail`, full level).
+- Any work on tests follows the `test-quality` skill.
+- **Every piece of code is annotated.** Each named function has `---@param` for every parameter and `---@return` for every return value. Every table shape has a `---@class`, every union a `---@alias`, every non-obvious local a `---@type`. `mise run lint` fails otherwise.
+- LuaLS runs with every diagnostic as an error. Silence one only on its line, with `---@diagnostic disable-next-line: <code>` and a comment saying **why** it is safe. Never relax `.luarc.json` without the owner's approval.
+- The type definitions follow Retail for `C_*` APIs. Before using any Blizzard API, template or texture, confirm it exists in Forever by searching `.types/wow-ui-source/`.
+- No third-party libraries. Ask the owner before adding any dependency.
+- Player-facing text is English and lives in one strings table.
+
+### Definition of done
+
+A change is done when:
+
+1. `mise run check` passes.
+2. Anything the player can see or hear, or anything that touches the WoW API, has been verified in the running game.
+3. Player-visible changes have an entry under "Unreleased" in `CHANGELOG.md`.
+4. `README.md` is updated when behaviour changes. New ideas go to `ROADMAP.md`, not into the code.
+
+### Git
+
+- Work on `main` directly; no branches for now. Commit and push without asking.
+- Commits are atomic: one logical change, `mise run check` passes, the addon still loads and works, and the commit can be reverted on its own.
+- Messages: an imperative subject line, then a body that says why.
+- The git identity is set in the repo's local config. Don't change it.

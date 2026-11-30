@@ -23,6 +23,8 @@ mise install      # LuaLS, StyLua, LuaJIT, gh
 mise run check    # format check, type check and lint, unit tests
 ```
 
+See [CLAUDE.md](CLAUDE.md) for the project rules and the development loop.
+
 ## License
 
 [MIT](LICENSE)
