@@ -6,6 +6,7 @@
 ---@type BetterPlayTimerWidgetFrame
 BetterPlayTimerFrame = nil
 
---- The settings window (src/wow/SettingsWindow.lua).
----@type BetterPlayTimerSettingsFrame
-BetterPlayTimerSettingsFrame = nil
+--- What scenarios read from the category Options shows (Blizzard's SettingsCategoryMixin,
+--- Blizzard_Settings_Shared/Blizzard_Category.lua), to check BetterPlayTimer's page is open.
+---@class DevSettingsCategory
+---@field GetName fun(self: DevSettingsCategory): string

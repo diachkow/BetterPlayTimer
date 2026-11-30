@@ -31,9 +31,9 @@ This file is temporary. It guides the first version and is deleted once v1 ships
 | Stop | two parallel vertical bars | Stops counting. The current phase stays selected. |
 | Restart | circular arrow (an arrow inside a circle) | Time starts over in the same phase: the countdown resets to the phase's full length and waits for Play (owner's decision). |
 | Skip | right arrow | Moves on to the other phase (play to break, break to play) at its full length, stopped. No alert: the player chose to switch. Works while running, stopped or paused for AFK; an AFK pause ends with it, so the return doesn't start the new phase. Pressing it again switches back. The tooltip names the phase it skips to. |
-| Settings | gear | Opens the settings window. |
+| Options | gear | Opens Options > AddOns > BetterPlayTimer. In combat, where the game can't open Options, it says so in chat instead. |
 
-Icons should be in Warcraft style, reusing Blizzard game textures where suitable ones exist. Original art can come later. The owner leaves the choice of textures to the agent; each one must exist in the Forever client.
+Icons should be in Warcraft style, reusing Blizzard game textures where suitable ones exist. Original art can come later. The owner leaves the choice of textures to the agent; each one must exist in the Forever client. All five buttons share one round style, the world map's round button (a dark disc in a gold ring) with a yellow symbol inside, so the gear matches the others (owner's request).
 
 ### Persistence
 
@@ -63,9 +63,9 @@ Icons should be in Warcraft style, reusing Blizzard game textures where suitable
 - **Chat message:** a system-style message in chat at each switch, for example "Time for a break." when the play phase ends and a matching message when the break ends. Exact wording is configurable later.
 - **On-screen message:** a raid-warning-style message at each switch as well, in case chat is hidden. Included in the first version; the owner may re-evaluate it later.
 
-## Settings window
+## Settings
 
-Opened with the gear button. Contents, inferred from the owner's answers:
+A page in the game's own Options, under Options > AddOns > BetterPlayTimer, built from Blizzard's setting controls so it looks like the rest of Options (owner's decision; the custom window it replaces looked cluttered). The gear button opens it. Changes apply at once; the panel's Defaults button resets them. Contents, inferred from the owner's answers:
 
 - Play phase length and break phase length.
 - Sound choice for each of the two alerts, from built-in sounds.

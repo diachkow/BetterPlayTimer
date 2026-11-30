@@ -4,14 +4,23 @@
 --
 -- Takes about two and a half minutes, so give it a longer timeout:
 --   mise run wow:run -- dev/scenarios/alerts.lua -TimeoutSeconds 240
--- Puts both lengths back at the end and leaves the timer stopped at full length. If it
+-- The lengths are set through the settings of the page in Options > AddOns, without opening
+-- it. Puts both lengths back at the end and leaves the timer stopped at full length. If it
 -- fails midway, the lengths may stay at 1 minute: check `restoredLengths` in the result.
 
 ---@type string, BetterPlayTimerDevNamespace
 local _, dev = ...
 
 dev.Scenario(function(run)
-	local widget, settings = BetterPlayTimerFrame, BetterPlayTimerSettingsFrame
+	local widget = BetterPlayTimerFrame
+	local PLAY_LENGTH, BREAK_LENGTH = "BETTERPLAYTIMER_PLAY_LENGTH", "BETTERPLAYTIMER_BREAK_LENGTH"
+
+	--- The value of one of BetterPlayTimer's settings in Options.
+	---@param variable string
+	---@return number|string
+	local function Value(variable)
+		return Settings.GetValue(variable) --[[@as number|string]] -- why: BetterPlayTimer registers it at login, so it is never nil
+	end
 
 	-- Every sound played from here on, in order; the hook lasts until the next reload.
 	---@type integer[]
@@ -21,22 +30,10 @@ dev.Scenario(function(run)
 	end)
 	run:Record("sounds", sounds)
 
-	--- Types a length into the settings window, which must be open.
-	---@param phase Phase
-	---@param text string
-	local function TypeLength(phase, text)
-		local input = settings.LengthInputs[phase]
-		input:SetFocus()
-		input:SetText(text)
-		input:ClearFocus()
-	end
-
-	run:Click(widget.SettingsButton)
-	local oldPlay, oldBreak = settings.LengthInputs.play:GetText(), settings.LengthInputs["break"]:GetText()
+	local oldPlay, oldBreak = Value(PLAY_LENGTH), Value(BREAK_LENGTH)
 	run:Record("oldLengths", { play = oldPlay, ["break"] = oldBreak })
-	TypeLength("play", "1")
-	TypeLength("break", "1")
-	run:Click(settings.CloseButton)
+	Settings.SetValue(PLAY_LENGTH, 1)
+	Settings.SetValue(BREAK_LENGTH, 1)
 
 	run:Click(widget.RestartButton)
 	run:Record("firstPhase", widget.PhaseLabel:GetText())
@@ -54,14 +51,9 @@ dev.Scenario(function(run)
 	run:Record("thirdPhase", widget.PhaseLabel:GetText())
 	run:Screenshot("second phase ended")
 
-	run:Click(widget.SettingsButton)
-	TypeLength("play", oldPlay)
-	TypeLength("break", oldBreak)
-	run:Record("restoredLengths", {
-		play = settings.LengthInputs.play:GetText(),
-		["break"] = settings.LengthInputs["break"]:GetText(),
-	})
-	run:Click(settings.CloseButton)
+	Settings.SetValue(PLAY_LENGTH, oldPlay)
+	Settings.SetValue(BREAK_LENGTH, oldBreak)
+	run:Record("restoredLengths", { play = Value(PLAY_LENGTH), ["break"] = Value(BREAK_LENGTH) })
 	run:Click(widget.RestartButton)
 	run:Record("final", widget.Countdown:GetText())
 end)

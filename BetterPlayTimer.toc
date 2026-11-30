@@ -13,7 +13,7 @@ src\domain\Timer.lua
 src\app\Pomodoro.lua
 src\wow\Strings.lua
 src\wow\Alerts.lua
-src\wow\SettingsWindow.lua
+src\wow\Options.lua
 src\wow\Widget.lua
 src\wow\Slash.lua
 src\wow\Afk.lua

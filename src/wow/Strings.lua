@@ -31,18 +31,32 @@ local Strings = {
 	---@type table<Phase, string>
 	SKIP = { play = "Skip to break", ["break"] = "Skip to play" },
 	SKIP_TOOLTIP = "Go to the next phase at its full length. Press Play to start it.",
-	SETTINGS = "Settings",
-	SETTINGS_TOOLTIP = "Phase lengths and alert sounds.",
+	OPTIONS = "Options",
+	OPTIONS_TOOLTIP = "Phase lengths and alert sounds, in Options > AddOns > BetterPlayTimer.",
+	--- Printed in chat when the Options button is pressed in combat, where the game can't open Options.
+	OPTIONS_IN_COMBAT = "Options can't be opened in combat.",
 
 	SLASH_USAGE = "Usage: /bpt start | stop | restart | skip",
 
-	--- Settings window headings, one per phase.
+	--- The addon's page in Options > AddOns: a section per phase.
 	---@type table<Phase, string>
-	SETTINGS_PHASE_HEADINGS = { play = "Play phase", ["break"] = "Break phase" },
-	SETTINGS_LENGTH = "Length (minutes)",
-	SETTINGS_SOUND = "Sound when it ends",
-	--- Formatted with the shortest and the longest length allowed.
-	SETTINGS_LENGTH_ERROR = "Enter whole minutes, from %d to %d.",
+	OPTIONS_PHASE_HEADINGS = { play = "Play", ["break"] = "Break" },
+	---@type table<Phase, string>
+	OPTIONS_LENGTH = { play = "Play length", ["break"] = "Break length" },
+	---@type table<Phase, string>
+	OPTIONS_LENGTH_TOOLTIP = {
+		play = "How long a play phase lasts. A play phase already started keeps its time until it restarts.",
+		["break"] = "How long a break lasts. A break already started keeps its time until it restarts.",
+	},
+	--- The slider's value, formatted with whole minutes.
+	OPTIONS_MINUTES = "%d min",
+	---@type table<Phase, string>
+	OPTIONS_SOUND = { play = "Sound when play ends", ["break"] = "Sound when the break ends" },
+	---@type table<Phase, string>
+	OPTIONS_SOUND_TOOLTIP = {
+		play = "Played with the chat message when the play phase reaches 00:00. You hear it as you pick it.",
+		["break"] = "Played with the chat message when the break reaches 00:00. You hear it as you pick it.",
+	},
 
 	--- Player-facing names of the alert sounds, keyed like the catalog in Alerts.lua.
 	---@type table<string, string>

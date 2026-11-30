@@ -6,8 +6,8 @@ A Pomodoro-style timer for **World of Warcraft: Forever**. It alternates a play 
 
 ## What it does
 
-- A small widget just left of the minimap shows the current phase (Play or Break), the countdown, and Play, Stop, Restart, Skip and Settings buttons. Drag it anywhere and it stays there.
-- Phases default to 50 minutes of play and 5 minutes of break. The gear opens a settings window for both lengths (1 to 180 minutes) and for the sound played when each phase ends.
+- A small widget just left of the minimap shows the current phase (Play or Break), the countdown, and Play, Stop, Restart, Skip and Options buttons. Drag it anywhere and it stays there.
+- Phases default to 50 minutes of play and 5 minutes of break. Both lengths (1 to 180 minutes) and the sound played when each phase ends are in the game's Options, under Options > AddOns > BetterPlayTimer; the gear on the widget opens that page.
 - The timer never starts by itself. When a phase ends you get a sound, a chat message and an on-screen warning, and the next phase waits at its full length for you to press Play.
 - Restart puts the current phase back to its full length, stopped. Skip moves on to the other phase at its full length, stopped, without an alert.
 - `/bpt start`, `/bpt stop`, `/bpt restart` and `/bpt skip` (or the long form `/betterplaytimer`) let you bind the timer to keys or macros.

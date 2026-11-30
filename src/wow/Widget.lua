@@ -1,5 +1,5 @@
 -- The always-visible widget: the phase, the countdown, and the Play, Stop, Restart, Skip and
--- Settings buttons. It ticks the Pomodoro service a few times a second and shows what it
+-- Options buttons. It ticks the Pomodoro service a few times a second and shows what it
 -- returns. The player drags it anywhere; its position is saved account-wide.
 
 ---@class BetterPlayTimerNamespace
@@ -35,7 +35,7 @@ local Widget = {}
 ---@field StopButton BetterPlayTimerRoundButton
 ---@field RestartButton BetterPlayTimerRoundButton
 ---@field SkipButton BetterPlayTimerRoundButton
----@field SettingsButton BetterPlayTimerRoundButton
+---@field OptionsButton BetterPlayTimerRoundButton
 
 -- Often enough that the countdown never looks late; C_Timer keeps running while Alt+Z
 -- hides UIParent, where a frame's OnUpdate would stop.
@@ -166,8 +166,8 @@ end
 --- Creates the widget, shows it and starts ticking `pomodoro`.
 ---@param pomodoro Pomodoro
 ---@param saved WidgetSaved The table that holds the saved position; dragging writes into it.
----@param toggleSettings fun() Called by the Settings button: shows or hides the settings window.
-function Widget.Mount(pomodoro, saved, toggleSettings)
+---@param openOptions fun() Called by the Options button: opens the addon's page in Options.
+function Widget.Mount(pomodoro, saved, openOptions)
 	local frame = CreateFrame("Frame", "BetterPlayTimerFrame", UIParent, "TooltipBorderedFrameTemplate") --[[@as BetterPlayTimerWidgetFrame]] -- why: the fields are added below
 	local buttonsWidth = BUTTON_COUNT * BUTTON_SIZE + (BUTTON_COUNT - 1) * BUTTON_GAP
 	frame:SetWidth(PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + buttonsWidth + PADDING_X)
@@ -235,11 +235,11 @@ function Widget.Mount(pomodoro, saved, toggleSettings)
 	frame.StopButton = CreateStopwatchButton(frame, [[Interface\TimeManager\PauseButton]])
 	frame.RestartButton = CreateStopwatchButton(frame, [[Interface\TimeManager\ResetButton]])
 	frame.SkipButton = CreateStopwatchButton(frame, [[Interface\Buttons\UI-SpellbookIcon-NextPage-Up]])
-	frame.SettingsButton = CreateRoundButton(frame, GEAR_SIZE)
-	frame.SettingsButton.Icon:SetAtlas("questlog-icon-setting")
+	frame.OptionsButton = CreateRoundButton(frame, GEAR_SIZE)
+	frame.OptionsButton.Icon:SetAtlas("questlog-icon-setting")
 
 	---@type BetterPlayTimerRoundButton[]
-	local buttons = { frame.PlayButton, frame.StopButton, frame.RestartButton, frame.SkipButton, frame.SettingsButton }
+	local buttons = { frame.PlayButton, frame.StopButton, frame.RestartButton, frame.SkipButton, frame.OptionsButton }
 	assert(#buttons == BUTTON_COUNT, "BUTTON_COUNT must match the buttons, or the widget's width is off")
 	for i, button in ipairs(buttons) do
 		local left = PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + (i - 1) * (BUTTON_SIZE + BUTTON_GAP)
@@ -250,14 +250,14 @@ function Widget.Mount(pomodoro, saved, toggleSettings)
 	OnClick(frame.StopButton, pomodoro.Stop)
 	OnClick(frame.RestartButton, pomodoro.Restart)
 	OnClick(frame.SkipButton, pomodoro.Skip)
-	OnClick(frame.SettingsButton, toggleSettings)
+	OnClick(frame.OptionsButton, openOptions)
 	AddTooltip(frame.PlayButton, Strings.PLAY, Strings.PLAY_TOOLTIP)
 	AddTooltip(frame.StopButton, Strings.STOP, Strings.STOP_TOOLTIP)
 	AddTooltip(frame.RestartButton, Strings.RESTART, Strings.RESTART_TOOLTIP)
 	AddTooltip(frame.SkipButton, function()
 		return Strings.SKIP[shownPhase]
 	end, Strings.SKIP_TOOLTIP)
-	AddTooltip(frame.SettingsButton, Strings.SETTINGS, Strings.SETTINGS_TOOLTIP)
+	AddTooltip(frame.OptionsButton, Strings.OPTIONS, Strings.OPTIONS_TOOLTIP)
 
 	Refresh()
 	C_Timer.NewTicker(TICK_SECONDS, Refresh)

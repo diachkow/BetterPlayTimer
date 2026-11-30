@@ -1,4 +1,4 @@
--- Phase lengths as the player types them, and the countdown as the widget shows it.
+-- Phase lengths as the player picks them, and the countdown as the widget shows it.
 
 ---@class BetterPlayTimerNamespace
 ---@field Duration DurationModule
@@ -26,16 +26,17 @@ function Duration.IsMinutes(value)
 		and value <= Duration.MAX_MINUTES
 end
 
---- Parses a phase length typed by the player: a whole number of minutes, surrounding spaces allowed.
----@param text string
+--- Parses a phase length the player picked on a slider, in minutes. A slider can pass a value
+--- between its steps while it is dragged, so the value rounds to the nearest whole minute.
+---@param value any
 ---@return integer? minutes
 ---@return DurationParseError? err
-function Duration.ParseMinutes(text)
-	local digits = text:match("^%s*(%d+)%s*$")
-	if not digits then
+function Duration.ParseMinutes(value)
+	-- NaN is the only value not equal to itself.
+	if type(value) ~= "number" or value ~= value then
 		return nil, "not_a_number"
 	end
-	local minutes = tonumber(digits) --[[@as integer]] -- why: the pattern matched only digits
+	local minutes = math.floor(value + 0.5)
 	if minutes < Duration.MIN_MINUTES then
 		return nil, "too_short"
 	elseif minutes > Duration.MAX_MINUTES then

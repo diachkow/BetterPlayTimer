@@ -149,7 +149,7 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 	--- Sets a phase's length. A stopped phase still at its full length shows the new length
 	--- at once; a running or partly used phase keeps its time.
 	---@param phase Phase
-	---@param minutes integer Parsed with Duration.ParseMinutes (or bounded by Duration.MIN_MINUTES and MAX_MINUTES).
+	---@param minutes integer Parsed with Duration.ParseMinutes.
 	function pomodoro.SetLength(phase, minutes)
 		catchUp(clock.Now())
 		local old = settings

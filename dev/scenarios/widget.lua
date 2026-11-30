@@ -1,18 +1,19 @@
--- Checks the widget and its settings window: Play, Stop and Restart drive the countdown, a
--- tooltip shows, the settings window shows the settings, rejects a bad length, opens its
--- sound menu, and closes with Escape and with its X.
+-- Checks the widget: its five buttons, Play, Stop and Restart driving the countdown, a
+-- tooltip on every button, and the Options button opening Options at BetterPlayTimer's
+-- page, which it then closes.
 --
--- Changes no setting (the only length typed is rejected). It does reset the timer: it ends
--- stopped at the full length of the phase it found. Escape is simulated with
--- CloseSpecialWindows, which also closes any other open window such as the bags.
+-- Changes no setting. It does reset the timer: it ends stopped at the full length of the
+-- phase it found. Closing Options makes the game save the key bindings in use, as it does
+-- whenever the player closes Options.
 
 ---@type string, BetterPlayTimerDevNamespace
 local _, dev = ...
 
 dev.Scenario(function(run)
-	local widget, settings = BetterPlayTimerFrame, BetterPlayTimerSettingsFrame
+	local widget = BetterPlayTimerFrame
 	run:Record("phase", widget.PhaseLabel:GetText())
 	run:Record("countdownAtLoad", widget.Countdown:GetText())
+	run:Record("size", { width = widget:GetWidth(), height = widget:GetHeight() })
 	run:Screenshot("widget at load")
 
 	-- Restart shows the full length; Play counts down; Stop holds the time.
@@ -27,44 +28,40 @@ dev.Scenario(function(run)
 	run:Record("afterStop", stoppedAt)
 	run:Record("stopHolds", widget.Countdown:GetText() == stoppedAt)
 
-	local onEnter = assert(widget.RestartButton:GetScript("OnEnter"))
-	onEnter(widget.RestartButton)
-	run:Record("tooltipShown", GameTooltip:IsShown())
-	run:Screenshot("restart button tooltip")
+	--- Shows a button's tooltip as the mouse would and returns its two lines.
+	---@param button Button
+	---@return table
+	local function Tooltip(button)
+		local onEnter = assert(button:GetScript("OnEnter"))
+		onEnter(button)
+		return {
+			shown = GameTooltip:IsShown(),
+			title = GameTooltipTextLeft1:GetText() or "(none)",
+			text = GameTooltipTextLeft2:GetText() or "(none)",
+		}
+	end
+
+	run:Record("tooltips", {
+		play = Tooltip(widget.PlayButton),
+		stop = Tooltip(widget.StopButton),
+		restart = Tooltip(widget.RestartButton),
+		skip = Tooltip(widget.SkipButton),
+		options = Tooltip(widget.OptionsButton),
+	})
+	-- The Options tooltip is the last one shown.
+	run:Screenshot("options button tooltip")
 	GameTooltip:Hide()
 
-	run:Click(widget.SettingsButton)
-	run:Record("settingsShown", settings:IsShown())
-	run:Record(
-		"lengths",
-		{ play = settings.LengthInputs.play:GetText(), ["break"] = settings.LengthInputs["break"]:GetText() }
-	)
-	run:Record("sounds", {
-		play = settings.SoundDropdowns.play.Text:GetText(),
-		["break"] = settings.SoundDropdowns["break"].Text:GetText(),
-	})
-	run:Screenshot("settings window")
+	run:Click(widget.OptionsButton)
+	run:Wait(0.5)
+	run:Record("optionsShown", SettingsPanel:IsShown())
+	local category = SettingsPanel:GetCurrentCategory() --[[@as DevSettingsCategory?]] -- why: a SettingsCategoryMixin, or nil before any is shown
+	run:Record("optionsCategory", category and category:GetName() or "(none)")
+	run:Screenshot("options at BetterPlayTimer")
 
-	local input = settings.LengthInputs.play
-	local oldLength = input:GetText()
-	input:SetFocus()
-	input:SetText("abc")
-	input:ClearFocus()
-	run:Wait(0.2)
-	run:Record("badLengthError", settings.LengthErrors.play:GetText())
-	run:Record("badLengthKeepsOld", input:GetText() == oldLength)
-	run:Screenshot("rejected length")
-
-	settings.SoundDropdowns.play:OpenMenu()
+	HideUIPanel(SettingsPanel)
 	run:Wait(0.3)
-	run:Screenshot("sound menu open")
-	settings.SoundDropdowns.play:CloseMenu()
-
-	CloseSpecialWindows() -- what Escape does
-	run:Record("closedByEscape", not settings:IsShown())
-	run:Click(widget.SettingsButton)
-	run:Click(settings.CloseButton)
-	run:Record("closedByButton", not settings:IsShown())
+	run:Record("optionsClosed", not SettingsPanel:IsShown())
 
 	run:Click(widget.RestartButton)
 	run:Record("final", widget.Countdown:GetText())
