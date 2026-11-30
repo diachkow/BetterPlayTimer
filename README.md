@@ -19,6 +19,7 @@ Future ideas are in [ROADMAP.md](ROADMAP.md).
 The toolchain is managed by [mise](https://mise.jdx.dev). After cloning:
 
 ```powershell
+mise trust        # allow this repo's mise.toml (once per clone)
 mise install      # LuaLS, StyLua, LuaJIT, gh
 mise run check    # format check, type check and lint, unit tests
 ```
