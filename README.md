@@ -6,11 +6,11 @@ A Pomodoro-style timer for **World of Warcraft: Forever**. It alternates a play 
 
 ## What it does
 
-- A small widget just left of the minimap shows the current phase (Play or Break), the countdown, and Play, Stop, Restart and Settings buttons. Drag it anywhere and it stays there.
+- A small widget just left of the minimap shows the current phase (Play or Break), the countdown, and Play, Stop, Restart, Skip and Settings buttons. Drag it anywhere and it stays there.
 - Phases default to 50 minutes of play and 5 minutes of break. The gear opens a settings window for both lengths (1 to 180 minutes) and for the sound played when each phase ends.
 - The timer never starts by itself. When a phase ends you get a sound, a chat message and an on-screen warning, and the next phase waits at its full length for you to press Play.
-- Restart puts the current phase back to its full length, stopped.
-- `/bpt start`, `/bpt stop` and `/bpt restart` (or the long form `/betterplaytimer`) let you bind the timer to keys or macros.
+- Restart puts the current phase back to its full length, stopped. Skip moves on to the other phase at its full length, stopped, without an alert.
+- `/bpt start`, `/bpt stop`, `/bpt restart` and `/bpt skip` (or the long form `/betterplaytimer`) let you bind the timer to keys or macros.
 - Time spent AFK doesn't count: when WoW marks you AFK, a running countdown pauses (the label reads "Play (AFK)") and resumes by itself when you're back. If you stop it while AFK, it stays stopped. WoW sets the AFK flag only after about five idle minutes (or when you type `/afk`), so those minutes still count.
 - A running timer keeps running through `/reload`. After you log out, it comes back stopped with the time that was left. Settings and position are saved account-wide.
 

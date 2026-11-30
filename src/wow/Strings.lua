@@ -27,10 +27,14 @@ local Strings = {
 	STOP_TOOLTIP = "Stop the countdown. The time left stays.",
 	RESTART = "Restart",
 	RESTART_TOOLTIP = "Reset this phase to its full length. Press Play to start it.",
+	--- The Skip button's tooltip title, keyed by the phase it skips.
+	---@type table<Phase, string>
+	SKIP = { play = "Skip to break", ["break"] = "Skip to play" },
+	SKIP_TOOLTIP = "Go to the next phase at its full length. Press Play to start it.",
 	SETTINGS = "Settings",
 	SETTINGS_TOOLTIP = "Phase lengths and alert sounds.",
 
-	SLASH_USAGE = "Usage: /bpt start | stop | restart",
+	SLASH_USAGE = "Usage: /bpt start | stop | restart | skip",
 
 	--- Settings window headings, one per phase.
 	---@type table<Phase, string>

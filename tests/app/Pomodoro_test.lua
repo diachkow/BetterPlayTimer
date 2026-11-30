@@ -141,6 +141,52 @@ function tests.test_restart_resets_the_phase_to_full_length_and_waits_for_play()
 	lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 3000, "50:00"))
 end
 
+-- Skip
+
+function tests.test_skip_from_play_waits_at_a_full_break_without_an_alert()
+	local s = firstSession()
+	s.pomodoro.Start()
+	s.clock.now = 1600
+	s.pomodoro.Skip()
+
+	s.clock.now = 1700
+	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
+	lu.assertEquals(s.alerts.raised, {})
+end
+
+function tests.test_skip_from_break_waits_at_a_full_play_phase_and_skipping_again_returns_to_break()
+	local s = firstSession()
+	s.pomodoro.Skip()
+	s.pomodoro.Skip()
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 3000, "50:00"))
+
+	s.pomodoro.Skip()
+	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
+	lu.assertEquals(s.alerts.raised, {})
+end
+
+function tests.test_skip_while_paused_for_afk_waits_for_play_even_after_the_return()
+	local s = firstSession()
+	s.pomodoro.Start()
+	s.clock.now = 1600
+	s.pomodoro.PauseForAfk()
+	s.pomodoro.Skip()
+	s.pomodoro.ResumeAfterAfk()
+
+	s.clock.now = 1700
+	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
+end
+
+function tests.test_skip_as_the_phase_ends_moves_on_only_once()
+	local s = firstSession()
+	s.pomodoro.Start()
+	s.clock.now = 4000
+	s.pomodoro.Skip()
+
+	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell" } })
+end
+
 -- Phase end and alerts
 
 function tests.test_play_phase_ending_alerts_once_and_switches_to_a_stopped_break()

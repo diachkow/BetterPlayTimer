@@ -6,9 +6,10 @@ All notable changes to BetterPlayTimer are listed here, newest first. The format
 
 ### Added
 
-- A small widget just left of the minimap shows the current phase (Play or Break) and its countdown, with Play, Stop, Restart and Settings buttons. Drag it to move it; its position is saved for the whole account.
+- A small widget just left of the minimap shows the current phase (Play or Break) and its countdown, with Play, Stop, Restart, Skip and Settings buttons. Drag it to move it; its position is saved for the whole account.
 - Phases default to 50 minutes of play and 5 minutes of break. When a phase ends you hear a sound and see a message in chat and in the middle of the screen, and the other phase waits for you to press Play.
 - The gear opens a settings window for the length of each phase (1 to 180 minutes) and the sound played when it ends.
 - A running timer keeps running through `/reload`. After you log out, it comes back stopped with the time that was left.
-- `/bpt start`, `/bpt stop` and `/bpt restart` (or the long form `/betterplaytimer`), for macros and key bindings.
+- Skip moves on to the other phase (Play to Break, Break to Play) at its full length, stopped and without an alert.
+- `/bpt start`, `/bpt stop`, `/bpt restart` and `/bpt skip` (or the long form `/betterplaytimer`), for macros and key bindings.
 - Time spent AFK doesn't count: a running countdown pauses while WoW marks you AFK, shows "(AFK)" beside the phase, and resumes by itself when you're back. The idle minutes before WoW sets the AFK flag (about five) still count.

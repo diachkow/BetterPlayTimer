@@ -30,6 +30,7 @@ This file is temporary. It guides the first version and is deleted once v1 ships
 | Play | triangle | Starts or resumes counting the current phase. |
 | Stop | two parallel vertical bars | Stops counting. The current phase stays selected. |
 | Restart | circular arrow (an arrow inside a circle) | Time starts over in the same phase: the countdown resets to the phase's full length and waits for Play (owner's decision). |
+| Skip | right arrow | Moves on to the other phase (play to break, break to play) at its full length, stopped. No alert: the player chose to switch. Works while running, stopped or paused for AFK; an AFK pause ends with it, so the return doesn't start the new phase. Pressing it again switches back. The tooltip names the phase it skips to. |
 | Settings | gear | Opens the settings window. |
 
 Icons should be in Warcraft style, reusing Blizzard game textures where suitable ones exist. Original art can come later. The owner leaves the choice of textures to the agent; each one must exist in the Forever client.
@@ -41,7 +42,7 @@ Icons should be in Warcraft style, reusing Blizzard game textures where suitable
 - **Time spent AFK does not count** (owner's decision: "pause and resume by itself"):
   - When the player's AFK flag appears while a phase (play or break) is running, the countdown pauses and the phase label reads "Play (AFK)" or "Break (AFK)".
   - When the flag clears, the countdown resumes by itself, but only if the AFK pause stopped it. A timer that was already stopped stays stopped.
-  - Stop or Restart while AFK-paused is an ordinary stop: the return doesn't resume it.
+  - Stop, Restart or Skip while AFK-paused is an ordinary stop: the return doesn't resume it.
   - Pressing Play while AFK-flagged is activity: the countdown starts counting as normal, and the flag clearing later changes nothing.
   - After a `/reload` an AFK pause comes back as an AFK pause. If the player is no longer AFK by then, the countdown resumes. A relog follows the rule above: the timer comes back stopped.
   - Known limit: WoW sets the AFK flag only after about five idle minutes (or on `/afk`), so those idle minutes before the flag still count.
@@ -73,7 +74,7 @@ Anything beyond this goes on the roadmap.
 
 ## Slash command
 
-`/bpt start`, `/bpt stop` and `/bpt restart`, so the timer can be bound to a key or a macro. `/betterplaytimer` is the long alias and takes the same arguments. The owner chose these over `/pomo`.
+`/bpt start`, `/bpt stop`, `/bpt restart` and `/bpt skip`, so the timer can be bound to a key or a macro. `/betterplaytimer` is the long alias and takes the same arguments. The owner chose these over `/pomo`.
 
 ## Roadmap
 

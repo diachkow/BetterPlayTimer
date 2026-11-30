@@ -1,4 +1,4 @@
--- The Pomodoro timer as the player uses it: Play, Stop and Restart, the alert when a phase
+-- The Pomodoro timer as the player uses it: Play, Stop, Restart and Skip, the alert when a phase
 -- ends, the pause while the player is AFK, settings changes, and what is saved between
 -- sessions.
 --
@@ -98,6 +98,16 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 	function pomodoro.Restart()
 		catchUp(clock.Now())
 		timer = Timer.New(timer.phase, settings)
+	end
+
+	--- Moves on to the other phase at its full length, stopped, without an alert: Play
+	--- skips to the break, the break skips to Play. An AFK pause ends with it, so the
+	--- player's return doesn't start the new phase.
+	function pomodoro.Skip()
+		-- A phase that ends as Skip is pressed has already moved on, with its alert.
+		if not catchUp(clock.Now()) then
+			timer = Timer.Skip(timer, settings)
+		end
 	end
 
 	--- The player went AFK: a running phase pauses, keeping its time. Time spent AFK

@@ -1,4 +1,4 @@
--- /bpt and /betterplaytimer: start, stop and restart from chat, so a macro or a key binding
+-- /bpt and /betterplaytimer: start, stop, restart and skip from chat, so a macro or a key binding
 -- can drive the timer. The widget shows the change at its next tick.
 
 ---@class BetterPlayTimerNamespace
@@ -17,7 +17,7 @@ local Slash = {}
 ---@param pomodoro Pomodoro
 function Slash.Register(pomodoro)
 	---@type table<string, fun()>
-	local commands = { start = pomodoro.Start, stop = pomodoro.Stop, restart = pomodoro.Restart }
+	local commands = { start = pomodoro.Start, stop = pomodoro.Stop, restart = pomodoro.Restart, skip = pomodoro.Skip }
 
 	-- WoW finds slash commands through these globals: SLASH_<KEY><n> name the commands and
 	-- SlashCmdList[<KEY>] handles them.

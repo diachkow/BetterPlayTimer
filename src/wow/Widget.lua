@@ -1,4 +1,4 @@
--- The always-visible widget: the phase, the countdown, and the Play, Stop, Restart and
+-- The always-visible widget: the phase, the countdown, and the Play, Stop, Restart, Skip and
 -- Settings buttons. It ticks the Pomodoro service a few times a second and shows what it
 -- returns. The player drags it anywhere; its position is saved account-wide.
 
@@ -34,6 +34,7 @@ local Widget = {}
 ---@field PlayButton BetterPlayTimerRoundButton
 ---@field StopButton BetterPlayTimerRoundButton
 ---@field RestartButton BetterPlayTimerRoundButton
+---@field SkipButton BetterPlayTimerRoundButton
 ---@field SettingsButton BetterPlayTimerRoundButton
 
 -- Often enough that the countdown never looks late; C_Timer keeps running while Alt+Z
@@ -49,7 +50,7 @@ local TEXT_WIDTH = 58
 local TEXT_TO_BUTTONS = 14
 local BUTTON_SIZE = 24
 local BUTTON_GAP = 4
-local BUTTON_COUNT = 4
+local BUTTON_COUNT = 5
 
 -- The round button is Blizzard's WorldMapTrackingPinButtonTemplate
 -- (Blizzard_WorldMap/Blizzard_WorldMapTemplates.xml), drawn at BUTTON_SIZE instead of the
@@ -99,12 +100,12 @@ local function Place(frame, position)
 end
 
 ---@param button Button
----@param title string
+---@param title string | fun(): string A function for a title that changes, read each time the tooltip shows.
 ---@param description string
 local function AddTooltip(button, title, description)
 	button:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-		GameTooltip_SetTitle(GameTooltip, title)
+		GameTooltip_SetTitle(GameTooltip, type(title) == "function" and title() or title)
 		GameTooltip_AddNormalLine(GameTooltip, description)
 		GameTooltip:Show()
 	end)
@@ -198,36 +199,47 @@ function Widget.Mount(pomodoro, saved, toggleSettings)
 		PADDING_Y + frame.PhaseLabel:GetLineHeight() + LABEL_GAP + frame.Countdown:GetLineHeight() + PADDING_Y
 	)
 
+	---@type Phase
+	local shownPhase
+
 	--- Ticks the service and shows the view.
 	local function Refresh()
 		local view = pomodoro.Tick()
 		local names = view.state == "away" and Strings.PHASE_NAMES_AFK or Strings.PHASE_NAMES
 		frame.PhaseLabel:SetText(names[view.phase])
 		frame.Countdown:SetText(view.text)
+		shownPhase = view.phase
 	end
 
-	--- Makes a button run `action`, then show its effect at once.
+	--- Makes a button run `action`, then show its effect at once, in its tooltip too.
 	---@param button Button
 	---@param action fun()
 	local function OnClick(button, action)
-		button:SetScript("OnClick", function()
+		button:SetScript("OnClick", function(self)
 			action()
 			Refresh()
+			---@type fun(self: Button)?
+			local onEnter = self:GetScript("OnEnter")
+			if onEnter and GameTooltip:IsOwned(self) then
+				onEnter(self)
+			end
 		end)
 	end
 
 	-- Play is a triangle on the world map's plate: the voice chat test's play symbol
-	-- (Blizzard_SettingsDefinitions_Shared/Audio.xml). Stop and Restart are the Stopwatch's.
-	-- The gear is the quest log's settings button (UIPanelIconDropdownButtonTemplate).
+	-- (Blizzard_SettingsDefinitions_Shared/Audio.xml). Stop and Restart are the Stopwatch's;
+	-- Skip is the arrow the Stopwatch shows on its play button. The gear is the quest log's
+	-- settings button (UIPanelIconDropdownButtonTemplate).
 	frame.PlayButton = CreateRoundButton(frame, TRIANGLE_SIZE)
 	frame.PlayButton.Icon:SetTexture([[Interface\OptionsFrame\VoiceChat-Play]])
 	frame.StopButton = CreateStopwatchButton(frame, [[Interface\TimeManager\PauseButton]])
 	frame.RestartButton = CreateStopwatchButton(frame, [[Interface\TimeManager\ResetButton]])
+	frame.SkipButton = CreateStopwatchButton(frame, [[Interface\Buttons\UI-SpellbookIcon-NextPage-Up]])
 	frame.SettingsButton = CreateRoundButton(frame, GEAR_SIZE)
 	frame.SettingsButton.Icon:SetAtlas("questlog-icon-setting")
 
 	---@type BetterPlayTimerRoundButton[]
-	local buttons = { frame.PlayButton, frame.StopButton, frame.RestartButton, frame.SettingsButton }
+	local buttons = { frame.PlayButton, frame.StopButton, frame.RestartButton, frame.SkipButton, frame.SettingsButton }
 	assert(#buttons == BUTTON_COUNT, "BUTTON_COUNT must match the buttons, or the widget's width is off")
 	for i, button in ipairs(buttons) do
 		local left = PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + (i - 1) * (BUTTON_SIZE + BUTTON_GAP)
@@ -237,10 +249,14 @@ function Widget.Mount(pomodoro, saved, toggleSettings)
 	OnClick(frame.PlayButton, pomodoro.Start)
 	OnClick(frame.StopButton, pomodoro.Stop)
 	OnClick(frame.RestartButton, pomodoro.Restart)
+	OnClick(frame.SkipButton, pomodoro.Skip)
 	OnClick(frame.SettingsButton, toggleSettings)
 	AddTooltip(frame.PlayButton, Strings.PLAY, Strings.PLAY_TOOLTIP)
 	AddTooltip(frame.StopButton, Strings.STOP, Strings.STOP_TOOLTIP)
 	AddTooltip(frame.RestartButton, Strings.RESTART, Strings.RESTART_TOOLTIP)
+	AddTooltip(frame.SkipButton, function()
+		return Strings.SKIP[shownPhase]
+	end, Strings.SKIP_TOOLTIP)
 	AddTooltip(frame.SettingsButton, Strings.SETTINGS, Strings.SETTINGS_TOOLTIP)
 
 	Refresh()

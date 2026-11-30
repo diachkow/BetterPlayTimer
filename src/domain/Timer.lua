@@ -57,6 +57,12 @@ local function stopped(phase, remainingSeconds)
 end
 
 ---@param phase Phase
+---@return Phase
+local function other(phase)
+	return phase == "play" and "break" or "play"
+end
+
+---@param phase Phase
 ---@param remainingSeconds integer
 ---@return TimerAway
 local function away(phase, remainingSeconds)
@@ -137,9 +143,20 @@ end
 ---@return Phase? endedPhase
 function Timer.Advance(timer, now, settings)
 	if timer.tag == "running" and now >= timer.endsAt then
-		return Timer.New(timer.phase == "play" and "break" or "play", settings), timer.phase
+		return Timer.New(other(timer.phase), settings), timer.phase
 	end
 	return timer
+end
+
+--- Moves on to the other phase at its full length, stopped, whatever the timer was doing:
+--- running, stopped or paused for the player being away. The player chose to switch, so the
+--- phase they left doesn't count as ended. Call Advance first: a phase whose time is up has
+--- already switched.
+---@param timer Timer
+---@param settings Settings
+---@return TimerStopped
+function Timer.Skip(timer, settings)
+	return Timer.New(other(timer.phase), settings)
 end
 
 --- Starts or resumes counting, also from a pause for the player being away. A running
