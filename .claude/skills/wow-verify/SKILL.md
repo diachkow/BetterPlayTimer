@@ -16,7 +16,7 @@ description: Verify the addon's real runtime behaviour inside the running WoW - 
 | `mise run wow:reload` | Brings WoW to the front, presses Ctrl+Shift+F12 (a session-only override binding to `ReloadUI`, set by the harness), gives focus back, and waits until the reload happened. Falls back once to typing `/reload` in chat. | one key |
 | `mise run wow:run -- <scenario>` | Runs a scenario: copy it in, reload, wait for its screenshots, reload again to save the result, move the screenshots to `.shots\<run id>\`, print the result. | two reloads |
 
-Paths default to `C:\Games\World of Warcraft\_forever_`. Override with `WOW_FOREVER_DIR`, and with `WOW_ACCOUNT` if the `WTF\Account` folder holds several accounts.
+Paths default to `C:\Games\World of Warcraft\_forever_`. Override with `WOW_CLIENT_DIR`, and with `WOW_ACCOUNT` if the `WTF\Account` folder holds several accounts.
 
 ## Ground rules
 

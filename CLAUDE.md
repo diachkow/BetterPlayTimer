@@ -24,7 +24,7 @@ All tools are pinned in `mise.toml`. Run tasks with `mise run <task>`.
 
 ## Development loop
 
-- The repo is the addon folder. `mise run wow:link` junctions it into `C:\Games\World of Warcraft\_forever_\Interface\AddOns\BetterPlayTimer` (override with `WOW_FOREVER_DIR`), with the dev harness `dev/BetterPlayTimer_Dev` beside it. Edit, then `/reload` in game.
+- The repo is the addon folder. `mise run wow:link` junctions it into `C:\Games\World of Warcraft\_forever_\Interface\AddOns\BetterPlayTimer` (override with `WOW_CLIENT_DIR`), with the dev harness `dev/BetterPlayTimer_Dev` beside it. Edit, then `/reload` in game.
 - Verify in the running game with the `wow-verify` skill: a scenario in `dev/scenarios/` clicks and types, takes screenshots, and records state. The owner plays on this machine: ask before the first reload of a session, announce every later run, check `mise run wow:shot` before any reload, and never start the game or log in.
 - A CurseForge-installed copy can't sit next to the junction, because both need the folder name `BetterPlayTimer`. The `release` skill explains how to try a released build.
 

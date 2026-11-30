@@ -1,6 +1,6 @@
 # Shared by the wow-*.ps1 scripts (dot-source it). Windows only.
 #
-# WOW_FOREVER_DIR  the client folder, default C:\Games\World of Warcraft\_forever_
+# WOW_CLIENT_DIR  the client folder, default C:\Games\World of Warcraft\_forever_
 # WOW_ACCOUNT      the WTF\Account\<name> folder to read, needed only with several accounts
 
 $ErrorActionPreference = 'Stop'
@@ -8,9 +8,9 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 
 function Get-WowPaths {
-	$root = if ($env:WOW_FOREVER_DIR) { $env:WOW_FOREVER_DIR } else { 'C:\Games\World of Warcraft\_forever_' }
+	$root = if ($env:WOW_CLIENT_DIR) { $env:WOW_CLIENT_DIR } else { 'C:\Games\World of Warcraft\_forever_' }
 	if (-not (Test-Path (Join-Path $root 'Wow.exe'))) {
-		throw "WoW: Forever not found in '$root'. Set WOW_FOREVER_DIR to the _forever_ folder."
+		throw "WoW: Forever not found in '$root'. Set WOW_CLIENT_DIR to the client folder (e.g. _forever_, _retail_)."
 	}
 
 	$accounts = @(Get-ChildItem (Join-Path $root 'WTF\Account') -Directory -ErrorAction SilentlyContinue |
