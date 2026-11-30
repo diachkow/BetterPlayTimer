@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The type definitions are large git clones; reuse them until the pinned commits change.
+      - uses: actions/cache@v6
+        with:
+          path: .types
+          key: types-${{ hashFiles('scripts/fetch-types.ps1') }}
+
+      - uses: jdx/mise-action@v5
+
+      - run: mise run check
