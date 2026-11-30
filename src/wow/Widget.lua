@@ -23,22 +23,53 @@ local Widget = {}
 ---@class WidgetSaved
 ---@field position any A WidgetPosition, or anything else (missing, hand-edited) for the default.
 
+--- A round button: a dark disc, a glyph and a gold ring.
+---@class BetterPlayTimerRoundButton: Button
+---@field Icon Texture The glyph.
+
 --- The widget's frame. Its global name lets the dev harness's scenarios reach it.
 ---@class BetterPlayTimerWidgetFrame: Frame
 ---@field PhaseLabel FontString
 ---@field Countdown FontString
----@field PlayButton Button
----@field StopButton Button
----@field RestartButton Button
----@field SettingsButton Button
+---@field PlayButton BetterPlayTimerRoundButton
+---@field StopButton BetterPlayTimerRoundButton
+---@field RestartButton BetterPlayTimerRoundButton
+---@field SettingsButton BetterPlayTimerRoundButton
 
 -- Often enough that the countdown never looks late; C_Timer keeps running while Alt+Z
 -- hides UIParent, where a frame's OnUpdate would stop.
 local TICK_SECONDS = 0.2
+
+-- Layout, in pixels. The padding keeps the content clear of the tooltip border.
+local PADDING_X = 12
+local PADDING_Y = 10
+local LABEL_GAP = 3
+-- Wide enough for the longest countdown, "180:00", so the buttons never move.
+local TEXT_WIDTH = 58
+local TEXT_TO_BUTTONS = 14
 local BUTTON_SIZE = 24
+local BUTTON_GAP = 4
+local BUTTON_COUNT = 4
+
+-- The round button is Blizzard's WorldMapTrackingPinButtonTemplate
+-- (Blizzard_WorldMap/Blizzard_WorldMapTemplates.xml), drawn at BUTTON_SIZE instead of the
+-- template's 32 pixels. The numbers below are the template's, in its 32-pixel units.
+local DESIGN_SIZE = 32
+local SCALE = BUTTON_SIZE / DESIGN_SIZE
+local DISC = [[Interface\Minimap\UI-Minimap-Background]]
+local DISC_SIZE, DISC_X, DISC_Y = 25, 3, -4
+local RING = [[Interface\Minimap\MiniMap-TrackingBorder]]
+-- The ring sits in the top-left of its texture, so the texture hangs past the button.
+local RING_SIZE = 54
+local HIGHLIGHT = [[Interface\Minimap\UI-Minimap-ZoomButton-Highlight]]
+-- The centre of the template's 20-pixel icon at (7, -6).
+local ICON_X, ICON_Y = 17, -16
+
+-- Glyph sizes, in the same 32-pixel units. The Stopwatch's round button art brings its own
+-- rim and dark face; drawn this large, the ring covers that rim, so only the symbol shows.
+local STOPWATCH_ART_SIZE = 30
 local GEAR_SIZE = 18
-local HIGHLIGHT = [[Interface\Buttons\UI-Common-MouseHilight]]
-local GEAR = [[Interface\WorldMap\GEAR_64GREY]]
+local TRIANGLE_SIZE = 14
 
 ---@param saved any
 ---@return WidgetPosition?
@@ -80,23 +111,54 @@ local function AddTooltip(button, title, description)
 	button:SetScript("OnLeave", GameTooltip_Hide)
 end
 
---- A button in the style of the Stopwatch's: the texture moves down-right by a pixel while
---- it is pressed, and glows under the mouse.
+--- Places the glyph at the centre of the ring, `offset` pixels down-right while pressed.
+---@param icon Texture
+---@param offset number
+local function PlaceIcon(icon, offset)
+	icon:SetPoint("CENTER", icon:GetParent(), "TOPLEFT", ICON_X * SCALE + offset, ICON_Y * SCALE - offset)
+end
+
+--- A round button in the style of the world map's: the glyph sits on a dark disc inside a
+--- gold ring, moves down-right by a pixel while pressed, and the disc glows under the mouse.
+--- The caller sets the glyph's texture or atlas.
 ---@param parent Frame
----@param texture string
----@param size number
----@param highlight string
----@return Button
-local function CreateIconButton(parent, texture, size, highlight)
-	local button = CreateFrame("Button", nil, parent)
-	button:SetSize(size, size)
-	button:SetNormalTexture(texture)
-	button:SetPushedTexture(texture)
-	local pushed = button:GetPushedTexture()
-	pushed:ClearAllPoints()
-	pushed:SetPoint("TOPLEFT", 1, -1)
-	pushed:SetPoint("BOTTOMRIGHT", 1, -1)
-	button:SetHighlightTexture(highlight, "ADD")
+---@param iconSize number The glyph's side, in the template's 32-pixel units.
+---@return BetterPlayTimerRoundButton
+local function CreateRoundButton(parent, iconSize)
+	local button = CreateFrame("Button", nil, parent) --[[@as BetterPlayTimerRoundButton]] -- why: Icon is added below
+	button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+
+	local disc = button:CreateTexture(nil, "BACKGROUND")
+	disc:SetTexture(DISC)
+	disc:SetSize(DISC_SIZE * SCALE, DISC_SIZE * SCALE)
+	disc:SetPoint("TOPLEFT", DISC_X * SCALE, DISC_Y * SCALE)
+
+	button.Icon = button:CreateTexture(nil, "ARTWORK")
+	button.Icon:SetSize(iconSize * SCALE, iconSize * SCALE)
+	PlaceIcon(button.Icon, 0)
+
+	local ring = button:CreateTexture(nil, "OVERLAY")
+	ring:SetTexture(RING)
+	ring:SetSize(RING_SIZE * SCALE, RING_SIZE * SCALE)
+	ring:SetPoint("TOPLEFT")
+
+	button:SetHighlightTexture(HIGHLIGHT, "ADD")
+	button:SetScript("OnMouseDown", function(self)
+		PlaceIcon(self.Icon, 1)
+	end)
+	button:SetScript("OnMouseUp", function(self)
+		PlaceIcon(self.Icon, 0)
+	end)
+	return button
+end
+
+--- A round button showing one of the Stopwatch's buttons (Blizzard_TimeManager.xml).
+---@param parent Frame
+---@param file string
+---@return BetterPlayTimerRoundButton
+local function CreateStopwatchButton(parent, file)
+	local button = CreateRoundButton(parent, STOPWATCH_ART_SIZE)
+	button.Icon:SetTexture(file)
 	return button
 end
 
@@ -106,7 +168,8 @@ end
 ---@param toggleSettings fun() Called by the Settings button: shows or hides the settings window.
 function Widget.Mount(pomodoro, saved, toggleSettings)
 	local frame = CreateFrame("Frame", "BetterPlayTimerFrame", UIParent, "TooltipBorderedFrameTemplate") --[[@as BetterPlayTimerWidgetFrame]] -- why: the fields are added below
-	frame:SetSize(160, 46)
+	local buttonsWidth = BUTTON_COUNT * BUTTON_SIZE + (BUTTON_COUNT - 1) * BUTTON_GAP
+	frame:SetWidth(PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + buttonsWidth + PADDING_X)
 	frame:SetClampedToScreen(true)
 	-- We save the position ourselves; the client's layout cache would fight it.
 	frame:SetDontSavePosition(true)
@@ -127,9 +190,13 @@ function Widget.Mount(pomodoro, saved, toggleSettings)
 	end)
 
 	frame.PhaseLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	frame.PhaseLabel:SetPoint("TOPLEFT", 10, -8)
+	frame.PhaseLabel:SetPoint("TOPLEFT", PADDING_X, -PADDING_Y)
 	frame.Countdown = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-	frame.Countdown:SetPoint("TOPLEFT", frame.PhaseLabel, "BOTTOMLEFT", 0, -3)
+	frame.Countdown:SetPoint("TOPLEFT", frame.PhaseLabel, "BOTTOMLEFT", 0, -LABEL_GAP)
+	-- Tall enough for the text block; the buttons are centred beside it.
+	frame:SetHeight(
+		PADDING_Y + frame.PhaseLabel:GetLineHeight() + LABEL_GAP + frame.Countdown:GetLineHeight() + PADDING_Y
+	)
 
 	--- Ticks the service and shows the view.
 	local function Refresh()
@@ -149,20 +216,23 @@ function Widget.Mount(pomodoro, saved, toggleSettings)
 		end)
 	end
 
-	-- The Stopwatch's buttons and highlight (Blizzard_TimeManager.xml); their art has
-	-- transparent margins, so neighbours overlap by 5 pixels as there.
-	-- The gear is greyed until the mouse is over it, like the equipment manager's
-	-- (Camelot/PaperDollFrame.xml): its own art, added on top, is the highlight.
-	frame.SettingsButton = CreateIconButton(frame, GEAR, GEAR_SIZE, GEAR)
-	frame.SettingsButton:SetPoint("RIGHT", -8, 0)
-	frame.SettingsButton:GetNormalTexture():SetAlpha(0.6)
-	frame.RestartButton = CreateIconButton(frame, [[Interface\TimeManager\ResetButton]], BUTTON_SIZE, HIGHLIGHT)
-	frame.RestartButton:SetPoint("RIGHT", frame.SettingsButton, "LEFT", -2, 0)
-	frame.StopButton = CreateIconButton(frame, [[Interface\TimeManager\PauseButton]], BUTTON_SIZE, HIGHLIGHT)
-	frame.StopButton:SetPoint("RIGHT", frame.RestartButton, "LEFT", 5, 0)
-	frame.PlayButton =
-		CreateIconButton(frame, [[Interface\Buttons\UI-SpellbookIcon-NextPage-Up]], BUTTON_SIZE, HIGHLIGHT)
-	frame.PlayButton:SetPoint("RIGHT", frame.StopButton, "LEFT", 5, 0)
+	-- Play is a triangle on the world map's plate: the voice chat test's play symbol
+	-- (Blizzard_SettingsDefinitions_Shared/Audio.xml). Stop and Restart are the Stopwatch's.
+	-- The gear is the quest log's settings button (UIPanelIconDropdownButtonTemplate).
+	frame.PlayButton = CreateRoundButton(frame, TRIANGLE_SIZE)
+	frame.PlayButton.Icon:SetTexture([[Interface\OptionsFrame\VoiceChat-Play]])
+	frame.StopButton = CreateStopwatchButton(frame, [[Interface\TimeManager\PauseButton]])
+	frame.RestartButton = CreateStopwatchButton(frame, [[Interface\TimeManager\ResetButton]])
+	frame.SettingsButton = CreateRoundButton(frame, GEAR_SIZE)
+	frame.SettingsButton.Icon:SetAtlas("questlog-icon-setting")
+
+	---@type BetterPlayTimerRoundButton[]
+	local buttons = { frame.PlayButton, frame.StopButton, frame.RestartButton, frame.SettingsButton }
+	assert(#buttons == BUTTON_COUNT, "BUTTON_COUNT must match the buttons, or the widget's width is off")
+	for i, button in ipairs(buttons) do
+		local left = PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + (i - 1) * (BUTTON_SIZE + BUTTON_GAP)
+		button:SetPoint("LEFT", frame, "LEFT", left, 0)
+	end
 
 	OnClick(frame.PlayButton, pomodoro.Start)
 	OnClick(frame.StopButton, pomodoro.Stop)
