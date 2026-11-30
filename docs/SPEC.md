@@ -2,7 +2,7 @@
 
 A Pomodoro-style timer addon for WoW: Forever. It alternates a play phase and a break phase, notifies the player at each switch, and looks like part of the native Warcraft UI.
 
-Status: requirements draft, gathered from the owner's answers. Items marked **Open** are not decided yet.
+Status: requirements for v0.1.0, gathered from the owner's answers. Items marked **Open** are not decided yet.
 
 This file is temporary. It guides the first version and is deleted once v1 ships. After that, [README.md](../README.md) describes the addon and [ROADMAP.md](../ROADMAP.md) holds future ideas.
 
@@ -29,17 +29,16 @@ This file is temporary. It guides the first version and is deleted once v1 ships
 |---|---|---|
 | Play | triangle | Starts or resumes counting the current phase. |
 | Stop | two parallel vertical bars | Stops counting. The current phase stays selected. |
-| Restart | circular arrow (an arrow inside a circle) | Time starts over in the same phase: the countdown resets to the phase's full length. Not specified whether it then keeps counting or waits for Play; default is to stay stopped, since the timer never starts by itself. |
+| Restart | circular arrow (an arrow inside a circle) | Time starts over in the same phase: the countdown resets to the phase's full length and waits for Play (owner's decision). |
 | Settings | gear | Opens the settings window. |
 
-Icons should be in Warcraft style, reusing Blizzard game textures where suitable ones exist. Original art can come later. **Open:** which Blizzard textures fit; this needs a look at the Forever client files.
+Icons should be in Warcraft style, reusing Blizzard game textures where suitable ones exist. Original art can come later. The owner leaves the choice of textures to the agent; each one must exist in the Forever client.
 
 ### Persistence
 
-- The timer should survive `/reload`.
-- Surviving relogs and disconnects is optional. If supporting `/reload` implies it, that is acceptable.
-- The timer counts only while the player is actively playing. Time spent AFK does not count.
-- **Open:** how to treat time while logged out, since it conflicts with "count only while playing". Design note (a suggestion, not a decision): save the remaining time and a timestamp on logout, resume on `/reload`, and restore as stopped after a longer gap.
+- After a `/reload`, a running timer keeps running and doesn't lose the seconds the reload took.
+- After a relog (logout, disconnect or client restart), the timer comes back **stopped**, in the same phase, with the time that was left at logout (owner's decision). Time spent logged out never counts.
+- **Open:** "time spent AFK does not count". Not part of the first build until the owner confirms how it should work, for example pausing when the AFK flag appears and resuming when it clears.
 
 ## Widget
 
@@ -47,7 +46,7 @@ Icons should be in Warcraft style, reusing Blizzard game textures where suitable
 - Shows three things: the current phase (play or break), the countdown, and the control buttons.
 - Native Warcraft look: Blizzard frame templates, borders and fonts, not custom-drawn bars. The owner prefers a UI close to vanilla.
 - Default position: just left of the minimap (top-right corner of the screen).
-- **Moving it:** drag the widget by its title or borders, and also through Edit Mode. The owner confirms Forever's client has Edit Mode in game. **Open:** how an addon registers its frame with Forever's Edit Mode has not been checked, so dragging is the guaranteed way and Edit Mode is the second.
+- **Moving it:** drag the widget by its title or borders. Edit Mode support is not part of v0.1.0 (owner's decision; see [ROADMAP.md](../ROADMAP.md)).
 - The position is saved account-wide.
 - Further appearance customisation comes later (see [ROADMAP.md](../ROADMAP.md)).
 
@@ -68,7 +67,7 @@ Anything beyond this goes on the roadmap.
 
 ## Slash command
 
-`/pomo start`, `/pomo stop` and `/pomo restart`, so the timer can be bound to a key or a macro. **Open:** whether `/pomo` is the final alias.
+`/bpt start`, `/bpt stop` and `/bpt restart`, so the timer can be bound to a key or a macro. `/betterplaytimer` is the long alias and takes the same arguments. The owner chose these over `/pomo`.
 
 ## Roadmap
 
