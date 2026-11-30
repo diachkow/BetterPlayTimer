@@ -7,6 +7,7 @@
 ---@type string, BetterPlayTimerNamespace
 local _, ns = ...
 
+local Alerts = ns.Alerts
 local Strings = ns.Strings
 
 ---@class SlashModule
@@ -30,7 +31,7 @@ function Slash.Register(pomodoro)
 		if command then
 			command()
 		else
-			DEFAULT_CHAT_FRAME:AddMessage(Strings.CHAT_PREFIX .. Strings.SLASH_USAGE)
+			Alerts.Print(Strings.SLASH_USAGE)
 		end
 	end
 end

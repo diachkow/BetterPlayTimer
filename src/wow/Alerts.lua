@@ -1,7 +1,7 @@
 -- The alert when a phase ends: a sound, a system message in chat and a raid-warning-style
 -- message in the middle of the screen, as Blizzard's own alarm clock (Blizzard_TimeManager)
 -- does. This module is the Pomodoro service's PomodoroAlerts port, and it owns which game
--- sounds the player may choose from.
+-- sounds the player may choose from and how the addon's chat lines look.
 
 ---@class BetterPlayTimerNamespace
 ---@field Alerts AlertsModule
@@ -54,15 +54,21 @@ function Alerts.PlaySound(key)
 	PlaySound(assert(SOUND_KITS[key], "unknown sound key"))
 end
 
+--- Prints a line in chat in the system-message colour, prefixed with the addon's name.
+---@param message string
+function Alerts.Print(message)
+	-- The colours come from the player's chat settings, filled in after login.
+	local system = ChatTypeInfo["SYSTEM"]
+	DEFAULT_CHAT_FRAME:AddMessage(Strings.CHAT_PREFIX .. message, system.r, system.g, system.b, system.id)
+end
+
 --- Raises the alert for the phase that just ended.
 ---@param endedPhase Phase
 ---@param sound string The catalog key the player chose for that phase.
 function Alerts.PhaseEnded(endedPhase, sound)
 	Alerts.PlaySound(sound)
 	local message = Strings.PHASE_ENDED[endedPhase]
-	-- The colours come from the player's chat settings, filled in after login.
-	local system = ChatTypeInfo["SYSTEM"]
-	DEFAULT_CHAT_FRAME:AddMessage(Strings.CHAT_PREFIX .. message, system.r, system.g, system.b, system.id)
+	Alerts.Print(message)
 	RaidWarningUtil.AddMessage(message, ChatTypeInfo["RAID_WARNING"])
 end
 
