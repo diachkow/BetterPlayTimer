@@ -7,4 +7,7 @@
 ## X-Curse-Project-ID: 1842924
 
 src\domain\Duration.lua
+src\domain\Settings.lua
+src\domain\Timer.lua
+src\app\Pomodoro.lua
 src\Main.lua
