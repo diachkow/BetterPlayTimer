@@ -30,6 +30,7 @@ dev.Scenario(function(run)
 			-- what its handler does (Blizzard_ChatFrameBase/Mainline/SlashCommandsOverrides.lua:178).
 			C_ChatInfo.SendChatMessage("", "AFK")
 		end
+		---@type number
 		local waited = 0
 		while UnitIsAFK("player") ~= wanted and waited < FLAG_TIMEOUT_SECONDS do
 			run:Wait(POLL_SECONDS)
