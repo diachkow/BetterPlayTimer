@@ -28,7 +28,7 @@ dev.Scenario(function(run)
 	run:Click(widget.RestartButton)
 	local startLabel = widget.PhaseLabel:GetText()
 	run:Record("startLabel", startLabel)
-	if startLabel ~= "Play" then
+	if startLabel ~= "Play Phase" then
 		run:Click(widget.SkipButton)
 	end
 	run:Record("start", Shown())

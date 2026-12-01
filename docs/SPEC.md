@@ -40,7 +40,7 @@ Icons should be in Warcraft style, reusing Blizzard game textures where suitable
 - After a `/reload`, a running timer keeps running and doesn't lose the seconds the reload took.
 - After a relog (logout, disconnect or client restart), the timer comes back **stopped**, in the same phase, with the time that was left at logout (owner's decision). Time spent logged out never counts.
 - **Time spent AFK does not count** (owner's decision: "pause and resume by itself"):
-  - When the player's AFK flag appears while a phase (play or break) is running, the countdown pauses and the phase label reads "Play (AFK)" or "Break (AFK)".
+  - When the player's AFK flag appears while a phase (play or break) is running, the countdown pauses and the phase label reads "Play Phase (AFK)" or "Break Phase (AFK)".
   - When the flag clears, the countdown resumes by itself, but only if the AFK pause stopped it. A timer that was already stopped stays stopped.
   - Stop, Restart or Skip while AFK-paused is an ordinary stop: the return doesn't resume it.
   - Pressing Play while AFK-flagged is activity: the countdown starts counting as normal, and the flag clearing later changes nothing.

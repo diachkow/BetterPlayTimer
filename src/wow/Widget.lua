@@ -9,6 +9,7 @@
 ---@type string, BetterPlayTimerNamespace
 local _, ns = ...
 
+local Duration = ns.Duration
 local Strings = ns.Strings
 local WidgetScale = ns.WidgetScale
 
@@ -52,7 +53,7 @@ local PADDING_X = 12
 local PADDING_RIGHT = 7
 local PADDING_Y = 10
 local LABEL_GAP = 3
--- Wide enough for the longest countdown, "180:00", so the buttons never move.
+-- The narrowest the text column gets; Mount widens it to fit the longest label and countdown.
 local TEXT_WIDTH = 58
 local TEXT_TO_BUTTONS = 12
 local BUTTON_SIZE = 28
@@ -206,8 +207,6 @@ end
 ---@return WidgetScaleControl
 function Widget.Mount(pomodoro, saved, openOptions)
 	local frame = CreateFrame("Frame", "BetterPlayTimerFrame", UIParent, "TooltipBorderedFrameTemplate") --[[@as BetterPlayTimerWidgetFrame]] -- why: the fields are added below
-	local buttonsWidth = BUTTON_COUNT * BUTTON_SIZE - (BUTTON_COUNT - 1) * BUTTON_OVERLAP
-	frame:SetWidth(PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + buttonsWidth + PADDING_RIGHT)
 	frame:SetClampedToScreen(true)
 	-- We save the position ourselves; the client's layout cache would fight it.
 	frame:SetDontSavePosition(true)
@@ -243,6 +242,19 @@ function Widget.Mount(pomodoro, saved, openOptions)
 	frame:SetHeight(
 		PADDING_Y + frame.PhaseLabel:GetLineHeight() + LABEL_GAP + frame.Countdown:GetLineHeight() + PADDING_Y
 	)
+	-- Wide enough for the longest text either line can show ("Break Phase (AFK)", "180:00"),
+	-- so the buttons never move when it changes. Refresh sets the real text below.
+	local textWidth = TEXT_WIDTH
+	for _, names in ipairs({ Strings.PHASE_NAMES, Strings.PHASE_NAMES_AFK }) do
+		for _, name in pairs(names) do
+			frame.PhaseLabel:SetText(name)
+			textWidth = math.max(textWidth, frame.PhaseLabel:GetStringWidth())
+		end
+	end
+	frame.Countdown:SetText(Duration.Format(Duration.MAX_MINUTES * 60))
+	textWidth = math.ceil(math.max(textWidth, frame.Countdown:GetStringWidth()))
+	local buttonsWidth = BUTTON_COUNT * BUTTON_SIZE - (BUTTON_COUNT - 1) * BUTTON_OVERLAP
+	frame:SetWidth(PADDING_X + textWidth + TEXT_TO_BUTTONS + buttonsWidth + PADDING_RIGHT)
 
 	---@type Phase
 	local shownPhase
@@ -294,7 +306,7 @@ function Widget.Mount(pomodoro, saved, openOptions)
 	local buttons = { frame.PlayButton, frame.StopButton, frame.RestartButton, frame.SkipButton, frame.OptionsButton }
 	assert(#buttons == BUTTON_COUNT, "BUTTON_COUNT must match the buttons, or the widget's width is off")
 	for i, button in ipairs(buttons) do
-		local left = PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + (i - 1) * (BUTTON_SIZE - BUTTON_OVERLAP)
+		local left = PADDING_X + textWidth + TEXT_TO_BUTTONS + (i - 1) * (BUTTON_SIZE - BUTTON_OVERLAP)
 		button:SetPoint("LEFT", frame, "LEFT", left, 0)
 	end
 
