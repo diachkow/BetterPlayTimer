@@ -29,8 +29,6 @@ local function Start(isReloadingUi)
 		db.pomodoro,
 		isReloadingUi and "reload" or "login"
 	)
-	-- Before the widget, so its first frame already shows a timer resumed after a reload.
-	ns.Afk.Watch(service)
 	-- Options takes a new category at any time and lists it when it next shows. Registered
 	-- here, once the service and the widget exist, every control reads and writes them
 	-- directly; the player reaches Options only after this anyway. The page needs the

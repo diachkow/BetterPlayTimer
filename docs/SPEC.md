@@ -30,7 +30,7 @@ This file is temporary. It guides the first version and is deleted once v1 ships
 | Play | triangle | Starts or resumes counting the current phase. |
 | Stop | two parallel vertical bars | Stops counting. The current phase stays selected. |
 | Restart | circular arrow (an arrow inside a circle) | Time starts over in the same phase: the countdown resets to the phase's full length and waits for Play (owner's decision). |
-| Skip | two right arrows (fast-forward), unlike Play's single arrow | Moves on to the other phase (play to break, break to play) at its full length, stopped. No alert: the player chose to switch. Works while running, stopped or paused for AFK; an AFK pause ends with it, so the return doesn't start the new phase. Pressing it again switches back. The tooltip names the phase it skips to. |
+| Skip | two right arrows (fast-forward), unlike Play's single arrow | Moves on to the other phase (play to break, break to play) at its full length, stopped. No alert: the player chose to switch. Works while running or stopped. Pressing it again switches back. The tooltip names the phase it skips to. |
 | Options | gear | Opens Options > AddOns > BetterPlayTimer. In combat, where the game can't open Options, it says so in chat instead. |
 
 Icons should be in Warcraft style, reusing Blizzard game textures where suitable ones exist. Original art can come later. The owner leaves the choice of textures to the agent; each one must exist in the Forever client. All five buttons share the Stopwatch's square style: a small dark square in a thin gold rim with a yellow symbol, packed edge to edge, with room around the group (owner's request; a round world map style was tried and rejected). Play and Stop are the Stopwatch's own art; Restart, Skip and Options draw their symbol on Blizzard's blank square of the same style, the gear tinted gold.
@@ -39,13 +39,7 @@ Icons should be in Warcraft style, reusing Blizzard game textures where suitable
 
 - After a `/reload`, a running timer keeps running and doesn't lose the seconds the reload took.
 - After a relog (logout, disconnect or client restart), the timer comes back **stopped**, in the same phase, with the time that was left at logout (owner's decision). Time spent logged out never counts.
-- **Time spent AFK does not count** (owner's decision: "pause and resume by itself"):
-  - When the player's AFK flag appears while a phase (play or break) is running, the countdown pauses and the phase label reads "Play Phase (AFK)" or "Break Phase (AFK)".
-  - When the flag clears, the countdown resumes by itself, but only if the AFK pause stopped it. A timer that was already stopped stays stopped.
-  - Stop, Restart or Skip while AFK-paused is an ordinary stop: the return doesn't resume it.
-  - Pressing Play while AFK-flagged is activity: the countdown starts counting as normal, and the flag clearing later changes nothing.
-  - After a `/reload` an AFK pause comes back as an AFK pause. If the player is no longer AFK by then, the countdown resumes. A relog follows the rule above: the timer comes back stopped.
-  - Known limit: WoW sets the AFK flag only after about five idle minutes (or on `/afk`), so those idle minutes before the flag still count.
+- Being AFK changes nothing: a running timer keeps counting (owner's decision in v0.2.0, which removed the AFK pause of v0.1.0).
 
 ## Widget
 

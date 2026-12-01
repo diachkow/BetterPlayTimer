@@ -242,14 +242,12 @@ function Widget.Mount(pomodoro, saved, openOptions)
 	frame:SetHeight(
 		PADDING_Y + frame.PhaseLabel:GetLineHeight() + LABEL_GAP + frame.Countdown:GetLineHeight() + PADDING_Y
 	)
-	-- Wide enough for the longest text either line can show ("Break Phase (AFK)", "180:00"),
-	-- so the buttons never move when it changes. Refresh sets the real text below.
+	-- Wide enough for the longest text either line can show ("Break Phase", "180:00"), so
+	-- the buttons never move when it changes. Refresh sets the real text below.
 	local textWidth = TEXT_WIDTH
-	for _, names in ipairs({ Strings.PHASE_NAMES, Strings.PHASE_NAMES_AFK }) do
-		for _, name in pairs(names) do
-			frame.PhaseLabel:SetText(name)
-			textWidth = math.max(textWidth, frame.PhaseLabel:GetStringWidth())
-		end
+	for _, name in pairs(Strings.PHASE_NAMES) do
+		frame.PhaseLabel:SetText(name)
+		textWidth = math.max(textWidth, frame.PhaseLabel:GetStringWidth())
 	end
 	frame.Countdown:SetText(Duration.Format(Duration.MAX_MINUTES * 60))
 	textWidth = math.ceil(math.max(textWidth, frame.Countdown:GetStringWidth()))
@@ -262,8 +260,7 @@ function Widget.Mount(pomodoro, saved, openOptions)
 	--- Ticks the service and shows the view.
 	local function Refresh()
 		local view = pomodoro.Tick()
-		local names = view.state == "away" and Strings.PHASE_NAMES_AFK or Strings.PHASE_NAMES
-		frame.PhaseLabel:SetText(names[view.phase])
+		frame.PhaseLabel:SetText(Strings.PHASE_NAMES[view.phase])
 		frame.Countdown:SetText(view.text)
 		shownPhase = view.phase
 	end

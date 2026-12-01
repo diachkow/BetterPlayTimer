@@ -17,5 +17,4 @@ src\wow\Alerts.lua
 src\wow\Options.lua
 src\wow\Widget.lua
 src\wow\Slash.lua
-src\wow\Afk.lua
 src\Main.lua
