@@ -4,6 +4,8 @@ All notable changes to BetterPlayTimer are listed here, newest first. The format
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Removed
 
 - The timer no longer pauses while WoW marks you AFK: a running countdown keeps counting, and the "(AFK)" label is gone. A timer that was paused for AFK when you update comes back stopped, with its time left.

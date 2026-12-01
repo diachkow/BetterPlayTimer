@@ -2,7 +2,7 @@
 
 A Pomodoro-style timer for **World of Warcraft: Forever**. It alternates a play phase and a break phase, tells you when it's time to switch, and looks like part of the native Warcraft UI.
 
-> Status: beta. The first build is v0.1.0-beta.1.
+> Status: early. The latest release is v0.2.0.
 
 ## What it does
 
