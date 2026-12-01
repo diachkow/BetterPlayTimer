@@ -48,23 +48,25 @@ local Widget = {}
 -- Look, in pixels at 100% scale. Tune these from a screenshot.
 -- From the tooltip border to the text and to the buttons.
 local PADDING_X = 12
+-- The button art has transparent margins, so less padding on the right looks the same.
+local PADDING_RIGHT = 7
 local PADDING_Y = 10
 local LABEL_GAP = 3
 -- Wide enough for the longest countdown, "180:00", so the buttons never move.
 local TEXT_WIDTH = 58
 local TEXT_TO_BUTTONS = 12
-local BUTTON_SIZE = 24
+local BUTTON_SIZE = 28
 -- The button art has transparent margins, so neighbours overlap by this much to touch, as
 -- the Stopwatch's do (Blizzard_TimeManager.xml).
-local BUTTON_OVERLAP = 5
+local BUTTON_OVERLAP = 6
 -- The glyphs on the blank square. The square's face sits a pixel left of its centre, which is
 -- why Blizzard's own glyph buttons (LFGList.xml's RefreshButton) shift their icon by -1.
 local GLYPH_X = -1
-local RESTART_SIZE = 12
-local GEAR_SIZE = 14
-local SKIP_ARROW_SIZE = 10
+local RESTART_SIZE = 14
+local GEAR_SIZE = 16
+local SKIP_ARROW_SIZE = 12
 -- How far apart the centres of Skip's two arrows are.
-local SKIP_ARROW_SPREAD = 5
+local SKIP_ARROW_SPREAD = 6
 
 local BUTTON_COUNT = 5
 -- Often enough that the countdown never looks late; C_Timer keeps running while Alt+Z
@@ -205,7 +207,7 @@ end
 function Widget.Mount(pomodoro, saved, openOptions)
 	local frame = CreateFrame("Frame", "BetterPlayTimerFrame", UIParent, "TooltipBorderedFrameTemplate") --[[@as BetterPlayTimerWidgetFrame]] -- why: the fields are added below
 	local buttonsWidth = BUTTON_COUNT * BUTTON_SIZE - (BUTTON_COUNT - 1) * BUTTON_OVERLAP
-	frame:SetWidth(PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + buttonsWidth + PADDING_X)
+	frame:SetWidth(PADDING_X + TEXT_WIDTH + TEXT_TO_BUTTONS + buttonsWidth + PADDING_RIGHT)
 	frame:SetClampedToScreen(true)
 	-- We save the position ourselves; the client's layout cache would fight it.
 	frame:SetDontSavePosition(true)

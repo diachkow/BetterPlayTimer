@@ -40,7 +40,7 @@ local Strings = {
 
 	--- The addon's page in Options > AddOns: a section per phase.
 	---@type table<Phase, string>
-	OPTIONS_PHASE_HEADINGS = { play = "Play", ["break"] = "Break" },
+	OPTIONS_PHASE_HEADINGS = { play = "Play Phase", ["break"] = "Break Phase" },
 	---@type table<Phase, string>
 	OPTIONS_LENGTH = { play = "Play length", ["break"] = "Break length" },
 	---@type table<Phase, string>
