@@ -5,6 +5,7 @@ local Pomodoro = Addon.Load().Pomodoro
 
 ---@class FakeClock: PomodoroClock
 ---@field now number Advanced by hand.
+---@field wall integer The wall clock, advanced by hand.
 
 ---@class RaisedAlert
 ---@field endedPhase Phase
@@ -21,13 +22,21 @@ local SOUNDS = { keys = { "bell", "horn", "gong" }, defaults = { play = "bell", 
 ---@field clock FakeClock
 ---@field alerts AlertRecorder
 
+--- An arbitrary wall-clock time (November 2023) for sessions that don't care about it.
+local WALL = 1700000000
+
 ---@param now number
+---@param wall integer
 ---@return FakeClock
-local function fakeClock(now)
-	local clock = { now = now }
+local function fakeClock(now, wall)
+	local clock = { now = now, wall = wall }
 	---@return number
 	function clock.Now()
 		return clock.now
+	end
+	---@return integer
+	function clock.WallTime()
+		return clock.wall
 	end
 	return clock
 end
@@ -45,13 +54,15 @@ local function alertRecorder()
 	return alerts
 end
 
---- Loads the service the way the adapter will, at clock time `now`.
+--- Loads the service the way the adapter will, at clock time `now` and wall-clock time
+--- `wall` (WALL when omitted).
 ---@param saved any
 ---@param loadKind LoadKind
 ---@param now number
+---@param wall integer?
 ---@return Session
-local function load(saved, loadKind, now)
-	local clock = fakeClock(now)
+local function load(saved, loadKind, now, wall)
+	local clock = fakeClock(now, wall or WALL)
 	local alerts = alertRecorder()
 	return {
 		pomodoro = Pomodoro.New({ clock = clock, alerts = alerts }, SOUNDS, saved, loadKind),
@@ -289,10 +300,62 @@ function tests.test_relog_brings_the_timer_back_stopped_with_the_time_left_at_lo
 	before.clock.now = 1600
 	local saved = before.pomodoro.Save()
 
-	local after = load(saved, "login", 90000)
+	local after = load(saved, "login", 90000, WALL + 600)
 	lu.assertEquals(after.pomodoro.Tick(), view("play", "stopped", 2400, "40:00"))
 	after.clock.now = 95000
 	lu.assertEquals(after.pomodoro.Tick(), view("play", "stopped", 2400, "40:00"))
+end
+
+function tests.test_relog_within_thirty_minutes_keeps_the_phase_and_its_time()
+	local before = firstSession()
+	before.pomodoro.Skip()
+	before.pomodoro.Start()
+	before.clock.now = 1100
+	local saved = before.pomodoro.Save()
+
+	local after = load(saved, "login", 50, WALL + 30 * 60)
+	lu.assertEquals(after.pomodoro.Tick(), view("break", "stopped", 200, "03:20"))
+end
+
+function tests.test_relog_after_more_than_thirty_minutes_starts_a_fresh_play_phase()
+	local before = firstSession()
+	before.pomodoro.Skip()
+	before.pomodoro.Start()
+	before.clock.now = 1100
+	local saved = before.pomodoro.Save()
+
+	local after = load(saved, "login", 50, WALL + 30 * 60 + 1)
+	lu.assertEquals(after.pomodoro.Tick(), view("play", "stopped", 3000, "50:00"))
+	lu.assertEquals(after.alerts.raised, {})
+end
+
+function tests.test_relog_keeps_the_settings_after_a_long_absence()
+	local before = firstSession()
+	before.pomodoro.SetLength("play", 25)
+	before.pomodoro.Start()
+	local saved = before.pomodoro.Save()
+
+	local after = load(saved, "login", 50, WALL + 86400)
+	lu.assertEquals(after.pomodoro.GetSettings().play.lengthMinutes, 25)
+	lu.assertEquals(after.pomodoro.Tick(), view("play", "stopped", 1500, "25:00"))
+end
+
+function tests.test_relog_with_no_usable_save_time_starts_a_fresh_play_phase()
+	local cases = {
+		{ phase = "break", remainingSeconds = 200 }, -- saved before v0.2.1
+		{ phase = "break", remainingSeconds = 200, savedAt = "yesterday" },
+		{ phase = "break", remainingSeconds = 200, savedAt = WALL + 60 }, -- the clock went back
+	}
+	for i, timer in ipairs(cases) do
+		local s = load({ timer = timer }, "login", 50)
+		lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 3000, "50:00"), "case " .. i)
+	end
+end
+
+function tests.test_reload_keeps_the_timer_however_old_its_save_time()
+	local saved = { timer = { phase = "break", remainingSeconds = 200, savedAt = 0 } }
+	local s = load(saved, "reload", 1000)
+	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 200, "03:20"))
 end
 
 function tests.test_settings_survive_a_relog()
@@ -337,7 +400,7 @@ function tests.test_valid_saved_values_are_kept_beside_invalid_ones()
 			play = { lengthMinutes = 25, sound = "kazoo" },
 			["break"] = { lengthMinutes = 999, sound = "gong" },
 		},
-		timer = { phase = "break", remainingSeconds = -3 },
+		timer = { phase = "break", remainingSeconds = -3, savedAt = WALL },
 	}, "login", 1000)
 	lu.assertEquals(s.pomodoro.GetSettings(), {
 		play = { lengthMinutes = 25, sound = "bell" },

@@ -19,6 +19,7 @@ local Timer = ns.Timer
 
 ---@class PomodoroClock
 ---@field Now fun(): number Seconds on a monotonic clock that keeps counting across a UI reload (in WoW: GetTime).
+---@field WallTime fun(): integer Seconds since the epoch on the computer's clock, which keeps counting while the game is closed (in WoW: time).
 
 ---@class PomodoroAlerts
 ---@field PhaseEnded fun(endedPhase: Phase, sound: string) Called once when a running phase reaches 00:00, after the timer has switched to the other phase. `sound` is the catalog key the player chose for that phase.
@@ -44,7 +45,7 @@ local Pomodoro = {}
 
 --- Creates the service from what an earlier session saved. Untrusted data is parsed here:
 --- anything invalid falls back to its default. A phase that ended during a reload raises
---- its alert on the first Tick.
+--- its alert on the first Tick. A login long after the last save starts a fresh Play phase.
 ---@param ports PomodoroPorts
 ---@param sounds SoundCatalog
 ---@param saved any What an earlier Save returned; nil (or anything else) on the first run.
@@ -57,7 +58,7 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 	---@type any
 	local savedTimer = type(saved) == "table" and saved.timer or nil
 	local settings = Settings.Parse(savedSettings, sounds)
-	local timer = Timer.Parse(savedTimer, loadKind, clock.Now(), settings)
+	local timer = Timer.Parse(savedTimer, loadKind, clock.Now(), clock.WallTime(), settings)
 
 	--- Ends the current phase if its time is up, and raises its alert.
 	---@param now number
@@ -147,12 +148,13 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 	end
 
 	--- What to store in SavedVariables. Call it as late as possible (PLAYER_LOGOUT, which
-	--- also fires before a reload): a relog restores the time left at this moment.
+	--- also fires before a reload): a relog restores the time left at this moment, and the
+	--- grace period counts from it.
 	---@return SavedPomodoro
 	function pomodoro.Save()
 		local now = clock.Now()
 		catchUp(now)
-		return { settings = settings, timer = Timer.Save(timer, now) }
+		return { settings = settings, timer = Timer.Save(timer, now, clock.WallTime()) }
 	end
 
 	return pomodoro

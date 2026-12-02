@@ -24,7 +24,7 @@ local function Start(isReloadingUi)
 	rawset(_G, "BetterPlayTimerDB", db)
 
 	local service = ns.Pomodoro.New(
-		{ clock = { Now = GetTime }, alerts = ns.Alerts },
+		{ clock = { Now = GetTime, WallTime = time }, alerts = ns.Alerts },
 		ns.Alerts.SOUNDS,
 		db.pomodoro,
 		isReloadingUi and "reload" or "login"

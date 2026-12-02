@@ -4,6 +4,10 @@ All notable changes to BetterPlayTimer are listed here, newest first. The format
 
 ## [Unreleased]
 
+### Changed
+
+- After you log out, the timer keeps its phase and time left only if you are back within 30 minutes. After a longer break it starts over at a full Play phase, stopped. The first login after this update starts over too.
+
 ## [0.2.0] - 2026-12-01
 
 ### Removed

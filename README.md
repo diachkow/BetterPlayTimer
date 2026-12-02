@@ -11,7 +11,7 @@ A Pomodoro-style timer for **World of Warcraft: Forever**. It alternates a play 
 - The timer never starts by itself. When a phase ends you get a sound, a chat message and an on-screen warning, and the next phase waits at its full length for you to press Play. The sound uses the sound effects channel, so with sound effects muted you still get the chat message and the warning.
 - Restart puts the current phase back to its full length, stopped. Skip moves on to the other phase at its full length, stopped, without an alert.
 - `/bpt start`, `/bpt stop`, `/bpt restart` and `/bpt skip` (or the long form `/betterplaytimer`) let you bind the timer to keys or macros.
-- A running timer keeps running through `/reload`. After you log out, it comes back stopped with the time that was left. Settings, position and scale are saved account-wide.
+- A running timer keeps running through `/reload`. After you log out, it comes back stopped with the time that was left, if you are back within 30 minutes; after a longer break it starts over at a full Play phase. Settings, position and scale are saved account-wide.
 
 Future ideas are in [ROADMAP.md](ROADMAP.md).
 

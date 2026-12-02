@@ -39,6 +39,7 @@ Icons should be in Warcraft style, reusing Blizzard game textures where suitable
 
 - After a `/reload`, a running timer keeps running and doesn't lose the seconds the reload took.
 - After a relog (logout, disconnect or client restart), the timer comes back **stopped**, in the same phase, with the time that was left at logout (owner's decision). Time spent logged out never counts.
+- That holds for 30 minutes after logout, measured on the computer's clock (owner's request in v0.2.1; the agent picked the length). A later login starts over at a full Play phase, stopped, as if it were the first session; settings stay. A save from before v0.2.1, which has no save time, counts as older.
 - Being AFK changes nothing: a running timer keeps counting (owner's decision in v0.2.0, which removed the AFK pause of v0.1.0).
 
 ## Widget

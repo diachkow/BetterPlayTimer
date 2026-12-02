@@ -14,7 +14,8 @@ local Duration = ns.Duration
 ---@alias TimerState "stopped" | "running"
 
 --- How the UI was loaded. After a reload the clock kept counting, so a running timer keeps
---- running. After a login (also a relog or a client restart) the timer comes back stopped.
+--- running. After a login (also a relog or a client restart) the timer comes back stopped,
+--- or starts over when the player was away longer than `Timer.RELOG_GRACE_SECONDS`.
 ---@alias LoadKind "reload" | "login"
 
 ---@class TimerStopped
@@ -34,11 +35,17 @@ local Duration = ns.Duration
 ---@field phase Phase
 ---@field remainingSeconds integer Whole seconds left when it was saved.
 ---@field endsAt number? Clock time the phase ends at; present only while it was running.
+---@field savedAt integer? Wall-clock time of the save, in seconds since the epoch. Absent before v0.2.1.
 
 ---@class TimerModule
 local Timer = {}
 
 local MAX_SECONDS = Duration.MAX_MINUTES * 60
+
+--- How long a player may stay logged out and still find their timer where they left it.
+--- It covers a disconnect, a client restart or a switch to another character. Away longer,
+--- the next session starts over at a full Play phase.
+Timer.RELOG_GRACE_SECONDS = 30 * 60
 
 ---@param phase Phase
 ---@param remainingSeconds integer
@@ -76,16 +83,29 @@ end
 
 --- Parses a timer saved by any version, or hand-edited. After a reload a running timer
 --- keeps running, even if it has ended meanwhile; otherwise it comes back stopped with the
---- time it had when saved. Invalid data falls back to a full phase (play when the phase
---- itself is invalid), so this never fails.
+--- time it had when saved. A login more than `RELOG_GRACE_SECONDS` after the save (or one
+--- whose save has no time) starts over at a full Play phase. Invalid data falls back to a
+--- full phase (play when the phase itself is invalid), so this never fails.
 ---@param saved any
 ---@param loadKind LoadKind
 ---@param now number
+---@param wallTime integer The wall clock now, in seconds since the epoch.
 ---@param settings Settings
 ---@return Timer
-function Timer.Parse(saved, loadKind, now, settings)
+function Timer.Parse(saved, loadKind, now, wallTime, settings)
 	if type(saved) ~= "table" or (saved.phase ~= "play" and saved.phase ~= "break") then
 		return Timer.New("play", settings)
+	end
+	if loadKind == "login" then
+		---@type any
+		local savedAt = saved.savedAt
+		-- Also false for a missing or non-number save time, and for one in the future.
+		local recent = type(savedAt) == "number"
+			and wallTime - savedAt >= 0
+			and wallTime - savedAt <= Timer.RELOG_GRACE_SECONDS
+		if not recent then
+			return Timer.New("play", settings)
+		end
 	end
 	---@type Phase
 	local phase = saved.phase
@@ -104,12 +124,14 @@ end
 --- The timer as SavedVariables should store it.
 ---@param timer Timer
 ---@param now number
+---@param wallTime integer The wall clock now, in seconds since the epoch.
 ---@return SavedTimer
-function Timer.Save(timer, now)
+function Timer.Save(timer, now, wallTime)
 	return {
 		phase = timer.phase,
 		remainingSeconds = Timer.RemainingSeconds(timer, now),
 		endsAt = timer.tag == "running" and timer.endsAt or nil,
+		savedAt = wallTime,
 	}
 end
 
