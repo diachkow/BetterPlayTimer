@@ -11,7 +11,7 @@ Until these steps are done, a release would still run and create the GitHub rele
 3. Fill in the form:
    - **Name:** BetterPlayTimer. The slug becomes `betterplaytimer`.
    - **Summary:** "A Pomodoro timer for WoW: Forever: alternate play and break phases, with an alert at each switch."
-   - **Description:** the "What it does" section of [README.md](../README.md).
+   - **Description:** [CURSEFORGE_DESCRIPTION.md](CURSEFORGE_DESCRIPTION.md), pasted with the editor set to Markdown. The gallery images are in [screenshots/](screenshots/); `dev/scenarios/gallery.lua` retakes them.
    - **License:** MIT.
    - **Source:** GitHub, `https://github.com/diachkow/BetterPlayTimer`.
    - **Category:** whatever fits best, for example a UI or miscellaneous category.
