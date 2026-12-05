@@ -4,14 +4,16 @@ All notable changes to BetterPlayTimer are listed here, newest first. The format
 
 ## [Unreleased]
 
+### Changed
+
+- **The timer now runs by itself.** Logging in starts the countdown at once: from the time that was left if you are back within 30 minutes, or at a full Play phase after a longer break (even if you had stopped it before logging out). When a phase ends, the next one starts counting down right after its alert, without a press of Play. Stop still pauses it, and `/reload` keeps it running or stopped as it was.
+- Restart and Skip keep a running countdown running: Restart counts the full phase down again, and Skip starts the other phase at once. A stopped countdown stays stopped.
+- When a phase ends, its sound now plays three times, two seconds apart, so it is harder to miss. Options > AddOns > BetterPlayTimer sets how many times for each phase, from once to 5 times.
+
 ### Added
 
 - Click the countdown to set the time left in the current phase. A small dialog in the middle of the screen opens with the time shown; type minutes and seconds (from 00:01 to 180:00) and press Enter or Set. A running countdown keeps running from the new time, and a stopped one waits for Play. Escape or Cancel closes it without a change. The countdown turns gold under the mouse, and you can still drag the widget by it.
 - `/bpt set 25` or `/bpt set 25:30` sets the time left from chat or a macro; `/bpt set` alone opens the dialog.
-
-### Changed
-
-- When a phase ends, its sound now plays three times, two seconds apart, so it is harder to miss. Options > AddOns > BetterPlayTimer sets how many times for each phase, from once to 5 times.
 
 ## [0.2.1] - 2026-12-02
 

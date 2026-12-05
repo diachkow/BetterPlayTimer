@@ -45,6 +45,7 @@ dev.Scenario(function(run)
 		run:Wait(0.1)
 	end
 
+	run:Click(widget.StopButton)
 	run:Click(widget.RestartButton)
 	run:Record("start", widget.Countdown:GetText())
 

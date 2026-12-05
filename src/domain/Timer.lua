@@ -13,9 +13,10 @@ local Duration = ns.Duration
 
 ---@alias TimerState "stopped" | "running"
 
---- How the UI was loaded. After a reload the clock kept counting, so a running timer keeps
---- running. After a login (also a relog or a client restart) the timer comes back stopped,
---- or starts over when the player was away longer than `Timer.RELOG_GRACE_SECONDS`.
+--- How the UI was loaded. After a reload the clock kept counting, so the timer stays as it
+--- was: running or stopped. A login (also a relog or a client restart) starts the countdown,
+--- from the time left at logout, or over at a full Play phase when the player was away
+--- longer than `Timer.RELOG_GRACE_SECONDS`.
 ---@alias LoadKind "reload" | "login"
 
 ---@class TimerStopped
@@ -60,6 +61,20 @@ local function other(phase)
 	return phase == "play" and "break" or "play"
 end
 
+--- `phase` at its full length: running from `now` when `timer` runs, stopped otherwise.
+---@param timer Timer
+---@param phase Phase
+---@param now number
+---@param settings Settings
+---@return Timer
+local function full(timer, phase, now, settings)
+	local new = Timer.New(phase, settings)
+	if timer.tag == "running" then
+		return Timer.Start(new, now)
+	end
+	return new
+end
+
 --- Whole seconds left, rounded up: what the countdown shows.
 ---@param timer Timer
 ---@param now number
@@ -81,20 +96,20 @@ function Timer.New(phase, settings)
 	return stopped(phase, settings[phase].lengthMinutes * 60)
 end
 
---- Parses a timer saved by any version, or hand-edited. After a reload a running timer
---- keeps running, even if it has ended meanwhile; otherwise it comes back stopped with the
---- time it had when saved. A login more than `RELOG_GRACE_SECONDS` after the save (or one
---- whose save has no time) starts over at a full Play phase. Invalid data falls back to a
---- full phase (play when the phase itself is invalid), so this never fails.
+--- The saved timer as the session left it, or nil when there is nothing to come back to: an
+--- invalid save, or a login more than `RELOG_GRACE_SECONDS` after it (or after a save with
+--- no time). After a reload a running timer keeps running, even if it has ended meanwhile;
+--- otherwise it is stopped with the time it had when saved. Invalid fields fall back to a
+--- full phase.
 ---@param saved any
 ---@param loadKind LoadKind
 ---@param now number
----@param wallTime integer The wall clock now, in seconds since the epoch.
+---@param wallTime integer
 ---@param settings Settings
----@return Timer
-function Timer.Parse(saved, loadKind, now, wallTime, settings)
+---@return Timer?
+local function restore(saved, loadKind, now, wallTime, settings)
 	if type(saved) ~= "table" or (saved.phase ~= "play" and saved.phase ~= "break") then
-		return Timer.New("play", settings)
+		return nil
 	end
 	if loadKind == "login" then
 		---@type any
@@ -104,7 +119,7 @@ function Timer.Parse(saved, loadKind, now, wallTime, settings)
 			and wallTime - savedAt >= 0
 			and wallTime - savedAt <= Timer.RELOG_GRACE_SECONDS
 		if not recent then
-			return Timer.New("play", settings)
+			return nil
 		end
 	end
 	---@type Phase
@@ -121,6 +136,27 @@ function Timer.Parse(saved, loadKind, now, wallTime, settings)
 	return Timer.New(phase, settings)
 end
 
+--- Parses a timer saved by any version, or hand-edited, and never fails. A login starts
+--- the countdown at once, from the time left at logout, or over at a full Play phase when
+--- the player was away longer than `RELOG_GRACE_SECONDS`. A reload keeps the timer as it
+--- was, running or stopped. With nothing to come back to, a full Play phase starts.
+---@param saved any
+---@param loadKind LoadKind
+---@param now number
+---@param wallTime integer The wall clock now, in seconds since the epoch.
+---@param settings Settings
+---@return Timer
+function Timer.Parse(saved, loadKind, now, wallTime, settings)
+	local timer = restore(saved, loadKind, now, wallTime, settings)
+	if timer == nil then
+		return Timer.Start(Timer.New("play", settings), now)
+	end
+	if loadKind == "login" then
+		return Timer.Start(timer, now)
+	end
+	return timer
+end
+
 --- The timer as SavedVariables should store it.
 ---@param timer Timer
 ---@param now number
@@ -135,8 +171,9 @@ function Timer.Save(timer, now, wallTime)
 	}
 end
 
---- Ends a running phase whose time is up: the other phase follows at its full length,
---- stopped. Returns the phase that ended, if one did.
+--- Ends a running phase whose time is up: the other phase starts at once, at its full
+--- length, counted from `now` (the moment the end is noticed). Returns the phase that ended,
+--- if one did.
 ---@param timer Timer
 ---@param now number
 ---@param settings Settings
@@ -144,20 +181,30 @@ end
 ---@return Phase? endedPhase
 function Timer.Advance(timer, now, settings)
 	if timer.tag == "running" and now >= timer.endsAt then
-		return Timer.New(other(timer.phase), settings), timer.phase
+		return Timer.Start(Timer.New(other(timer.phase), settings), now), timer.phase
 	end
 	return timer
 end
 
---- Moves on to the other phase at its full length, stopped, whether the timer was running
---- or stopped. The player chose to switch, so the
---- phase they left doesn't count as ended. Call Advance first: a phase whose time is up has
---- already switched.
+--- Moves on to the other phase at its full length: running from `now` if the timer was
+--- running, stopped if it was stopped. The player chose to switch, so the phase they left
+--- doesn't count as ended. Call Advance first: a phase whose time is up has already switched.
 ---@param timer Timer
+---@param now number
 ---@param settings Settings
----@return TimerStopped
-function Timer.Skip(timer, settings)
-	return Timer.New(other(timer.phase), settings)
+---@return Timer
+function Timer.Skip(timer, now, settings)
+	return full(timer, other(timer.phase), now, settings)
+end
+
+--- Puts the current phase back to its full length: running from `now` if the timer was
+--- running, stopped if it was stopped. Call Advance first.
+---@param timer Timer
+---@param now number
+---@param settings Settings
+---@return Timer
+function Timer.Restart(timer, now, settings)
+	return full(timer, timer.phase, now, settings)
 end
 
 --- Starts or resumes counting. A running timer is returned unchanged.

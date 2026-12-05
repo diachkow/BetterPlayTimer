@@ -1,8 +1,8 @@
 -- Checks the alert at each switch: both phases are set to 1 minute and run out one after
 -- the other, with the sound at the end of play set to play twice. Each end must play its
 -- sound as many times as set, two seconds apart (see `sounds` and `soundPlays`), print a chat
--- line and show an on-screen message, and the next phase must wait, stopped, at its full
--- length.
+-- line and show an on-screen message, and the next phase must start counting down at once,
+-- from its full length, without a press of Play.
 --
 -- Takes about two and a half minutes, so give it a longer timeout:
 --   mise run wow:run -- dev/scenarios/alerts.lua -TimeoutSeconds 240
@@ -40,22 +40,25 @@ dev.Scenario(function(run)
 	Settings.SetValue(PLAY_PLAYS, 2)
 	run:Record("soundPlays", { play = Value(PLAY_PLAYS), ["break"] = Value(BREAK_PLAYS) })
 
+	run:Click(widget.StopButton)
 	run:Click(widget.RestartButton)
 	run:Record("firstPhase", widget.PhaseLabel:GetText())
 	run:Record("firstFull", widget.Countdown:GetText())
 	run:Click(widget.PlayButton)
 	run:Wait(61)
 	run:Record("secondPhase", widget.PhaseLabel:GetText())
-	run:Record("secondFull", widget.Countdown:GetText())
+	run:Record("secondAfterOneSecond", widget.Countdown:GetText())
 	run:Screenshot("first phase ended")
 
+	-- No Play: the second phase runs, ends, and the first starts again by itself.
 	run:Wait(1.5)
-	run:Record("secondWaits", widget.Countdown:GetText())
-	run:Click(widget.PlayButton)
-	run:Wait(61)
+	run:Record("secondRuns", widget.Countdown:GetText())
+	run:Wait(59.5)
 	run:Record("thirdPhase", widget.PhaseLabel:GetText())
+	run:Record("thirdAfterTwoSeconds", widget.Countdown:GetText())
 	run:Screenshot("second phase ended")
 
+	run:Click(widget.StopButton)
 	Settings.SetValue(PLAY_LENGTH, oldPlay)
 	Settings.SetValue(BREAK_LENGTH, oldBreak)
 	Settings.SetValue(PLAY_PLAYS, oldPlayPlays)

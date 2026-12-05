@@ -12,6 +12,7 @@ dev.Scenario(function(run)
 	-- The widget shows a slash command's effect at its next tick (0.2 s).
 	local TICK = 0.5
 
+	run:Slash("/bpt stop")
 	run:Slash("/bpt restart")
 	run:Wait(TICK)
 	local full = widget.Countdown:GetText()

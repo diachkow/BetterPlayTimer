@@ -23,11 +23,11 @@ local Strings = {
 	STOP = "Stop",
 	STOP_TOOLTIP = "Stop the countdown. The time left stays.",
 	RESTART = "Restart",
-	RESTART_TOOLTIP = "Reset this phase to its full length. Press Play to start it.",
+	RESTART_TOOLTIP = "Reset this phase to its full length. A running countdown keeps running.",
 	--- The Skip button's tooltip title, keyed by the phase it skips.
 	---@type table<Phase, string>
 	SKIP = { play = "Skip to break", ["break"] = "Skip to play" },
-	SKIP_TOOLTIP = "Go to the next phase at its full length. Press Play to start it.",
+	SKIP_TOOLTIP = "Go to the next phase at its full length. A running countdown keeps running.",
 	COUNTDOWN = "Set time left",
 	COUNTDOWN_TOOLTIP = "Click to type a new time for this phase. A running countdown keeps running.",
 	OPTIONS = "Options",

@@ -64,6 +64,7 @@ dev.Scenario(function(run)
 	end)
 
 	-- A stopped Play phase at its full length shows a new length at once.
+	run:Click(widget.StopButton)
 	run:Click(widget.RestartButton)
 	local startLabel = widget.PhaseLabel:GetText()
 	if startLabel ~= "Play Phase" then

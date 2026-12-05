@@ -44,8 +44,9 @@ local Timer = ns.Timer
 local Pomodoro = {}
 
 --- Creates the service from what an earlier session saved. Untrusted data is parsed here:
---- anything invalid falls back to its default. A phase that ended during a reload raises
---- its alert on the first Tick. A login long after the last save starts a fresh Play phase.
+--- anything invalid falls back to its default. A login starts the countdown at once (a
+--- fresh Play phase when it comes long after the last save); a reload keeps the timer as
+--- it was. A phase that ended during a reload raises its alert on the first Tick.
 ---@param ports PomodoroPorts
 ---@param sounds SoundCatalog
 ---@param saved any What an earlier Save returned; nil (or anything else) on the first run.
@@ -81,10 +82,8 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 	--- Starts or resumes the current phase. Does nothing while it is running.
 	function pomodoro.Start()
 		local now = clock.Now()
-		-- A phase that ends as Play is pressed only ends: the next one waits for its own Play.
-		if not catchUp(now) then
-			timer = Timer.Start(timer, now)
-		end
+		catchUp(now)
+		timer = Timer.Start(timer, now)
 	end
 
 	--- Stops counting. The phase and its remaining time stay.
@@ -94,18 +93,21 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 		timer = Timer.Stop(timer, now)
 	end
 
-	--- Resets the current phase to its full length, stopped.
+	--- Resets the current phase to its full length. A running phase keeps running; a
+	--- stopped one waits for Play.
 	function pomodoro.Restart()
-		catchUp(clock.Now())
-		timer = Timer.New(timer.phase, settings)
+		local now = clock.Now()
+		catchUp(now)
+		timer = Timer.Restart(timer, now, settings)
 	end
 
-	--- Moves on to the other phase at its full length, stopped, without an alert: Play
-	--- skips to the break, the break skips to Play.
+	--- Moves on to the other phase at its full length, without an alert: Play skips to the
+	--- break, the break skips to Play. A running timer keeps running; a stopped one waits.
 	function pomodoro.Skip()
+		local now = clock.Now()
 		-- A phase that ends as Skip is pressed has already moved on, with its alert.
-		if not catchUp(clock.Now()) then
-			timer = Timer.Skip(timer, settings)
+		if not catchUp(now) then
+			timer = Timer.Skip(timer, now, settings)
 		end
 	end
 
@@ -119,7 +121,7 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 	end
 
 	--- Brings the timer up to now and returns what to show. When the running phase has
-	--- reached 00:00 this raises its alert and switches to the other phase, stopped.
+	--- reached 00:00 this raises its alert and starts the other phase.
 	---@return PomodoroView
 	function pomodoro.Tick()
 		local now = clock.Now()

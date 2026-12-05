@@ -1,5 +1,5 @@
 -- Checks the widget: its five square buttons edge to edge, Play, Stop and Restart driving
--- the countdown, a tooltip on every button, and the Options button opening Options at
+-- the countdown (Restart keeps a running countdown running), a tooltip on every button, and the Options button opening Options at
 -- BetterPlayTimer's page, which it then closes.
 --
 -- Changes no setting. It does reset the timer: it ends stopped at the full length of the
@@ -30,12 +30,17 @@ dev.Scenario(function(run)
 	run:Record("buttonLefts", buttonLefts)
 	run:Screenshot("widget at load")
 
-	-- Restart shows the full length; Play counts down; Stop holds the time.
+	-- Restart shows the full length; Play counts down; Restart while running counts the full
+	-- length down again; Stop holds the time.
+	run:Click(widget.StopButton)
 	run:Click(widget.RestartButton)
 	run:Record("afterRestart", widget.Countdown:GetText())
 	run:Click(widget.PlayButton)
 	run:Wait(2.5)
 	run:Record("afterPlay", widget.Countdown:GetText())
+	run:Click(widget.RestartButton)
+	run:Wait(1.6)
+	run:Record("afterRunningRestart", widget.Countdown:GetText())
 	run:Click(widget.StopButton)
 	local stoppedAt = widget.Countdown:GetText()
 	run:Wait(1.5)
