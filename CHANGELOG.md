@@ -4,6 +4,8 @@ All notable changes to BetterPlayTimer are listed here, newest first. The format
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 ### Changed
 
 - **The timer now runs by itself.** Logging in starts the countdown at once: from the time that was left if you are back within 30 minutes, or at a full Play phase after a longer break (even if you had stopped it before logging out). When a phase ends, the next one starts counting down right after its alert, without a press of Play. Stop still pauses it, and `/reload` keeps it running or stopped as it was.
