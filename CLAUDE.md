@@ -2,8 +2,7 @@
 
 A Pomodoro-style timer addon for World of Warcraft: Forever (TOC `## Interface: 16001`, game type `camelot`). It alternates play and break phases, alerts the player at each switch, and uses the native Warcraft UI look.
 
-- What to build: [docs/SPEC.md](docs/SPEC.md). Temporary: it is deleted once v1 ships.
-- What the addon is, for players: [README.md](README.md). Future ideas: [ROADMAP.md](ROADMAP.md).
+- What the addon does, for players and as the spec: [README.md](README.md). Future ideas: [ROADMAP.md](ROADMAP.md).
 - The owner knows Lua (Neovim plugins) but is new to WoW addons: explain WoW-specific mechanics when they matter.
 
 ## Commands
@@ -70,7 +69,7 @@ A change is done when:
 - This repo's tooling comes from the `create-wow-addon` skill (`~\.claude\skills\create-wow-addon\`). Its `template/` holds every generic file, with placeholders in place of project facts.
 - When you change something generic, make the same change in `template/`. Generic means the scripts, workflows, `mise.toml`, `.luarc.json`, `stylua.toml`, `.pkgmeta`, the dev harness, the project skills, or the generic rules in this file.
 - After such a change, prove the template still works: scaffold it into the scratchpad and run `mise run check` there. A lesson learned the hard way also goes into the skill's "Hard-won lessons".
-- Project-specific content stays here only: features, the spec, README text, scenarios.
+- Project-specific content stays here only: features, README text, scenarios.
 
 ### Releases
 
