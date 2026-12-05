@@ -1,6 +1,8 @@
 -- Checks /bpt and /betterplaytimer: start, stop and restart in any letter case and with
--- spaces around them, and the usage line for an empty or unknown argument. Ends with the
--- timer stopped at the full length of its current phase. Changes no setting.
+-- spaces around them, and the usage line for an empty or unknown argument. Then /bpt set:
+-- with a time it sets the time left, with a time it can't read it prints its own usage line,
+-- and alone it opens the time dialog. Ends with the timer stopped at the full length of its
+-- current phase. Changes no setting.
 
 ---@type string, BetterPlayTimerDevNamespace
 local _, dev = ...
@@ -33,4 +35,23 @@ dev.Scenario(function(run)
 	run:Slash("/BPT Restart")
 	run:Wait(TICK)
 	run:Record("restartShowsFull", widget.Countdown:GetText() == full)
+
+	run:Slash("/bpt set 12:34")
+	run:Wait(TICK)
+	run:Record("afterSetMinutesAndSeconds", widget.Countdown:GetText())
+	run:Slash("/bpt SET  5 ")
+	run:Wait(TICK)
+	run:Record("afterSetMinutes", widget.Countdown:GetText())
+	run:Slash("/bpt set 12:75")
+	run:Wait(TICK)
+	run:Record("afterSetInvalid", widget.Countdown:GetText())
+	run:Slash("/bpt set")
+	run:Wait(TICK)
+	run:Record("setAloneOpensDialog", BetterPlayTimerTimeDialog:IsShown())
+	run:Screenshot("set usage line and the dialog")
+	run:Click(BetterPlayTimerTimeDialog.CancelButton)
+
+	run:Slash("/bpt restart")
+	run:Wait(TICK)
+	run:Record("final", widget.Countdown:GetText())
 end)

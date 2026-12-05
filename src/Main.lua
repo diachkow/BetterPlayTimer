@@ -36,11 +36,12 @@ local function Start(isReloadingUi)
 	-- up `openOptions` only when it is clicked.
 	---@type fun()
 	local openOptions
+	local openTimeDialog = ns.TimeDialog.Mount(service)
 	local widgetScale = ns.Widget.Mount(service, db, function()
 		openOptions()
-	end, ns.TimeDialog.Mount(service))
+	end, openTimeDialog)
 	openOptions = ns.Options.Register(service, widgetScale)
-	ns.Slash.Register(service)
+	ns.Slash.Register(service, openTimeDialog)
 	saved, pomodoro = db, service
 end
 

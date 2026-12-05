@@ -10,6 +10,7 @@ local Pomodoro = Addon.Load().Pomodoro
 ---@class RaisedAlert
 ---@field endedPhase Phase
 ---@field sound string
+---@field soundPlays integer
 
 ---@class AlertRecorder: PomodoroAlerts
 ---@field raised RaisedAlert[]
@@ -48,8 +49,9 @@ local function alertRecorder()
 	local alerts = { raised = raised }
 	---@param endedPhase Phase
 	---@param sound string
-	function alerts.PhaseEnded(endedPhase, sound)
-		table.insert(raised, { endedPhase = endedPhase, sound = sound })
+	---@param soundPlays integer
+	function alerts.PhaseEnded(endedPhase, sound, soundPlays)
+		table.insert(raised, { endedPhase = endedPhase, sound = sound, soundPlays = soundPlays })
 	end
 	return alerts
 end
@@ -88,8 +90,8 @@ end
 
 ---@type Settings
 local DEFAULT_SETTINGS = {
-	play = { lengthMinutes = 50, sound = "bell" },
-	["break"] = { lengthMinutes = 5, sound = "horn" },
+	play = { lengthMinutes = 50, sound = "bell", soundPlays = 3 },
+	["break"] = { lengthMinutes = 5, sound = "horn", soundPlays = 3 },
 }
 
 ---@type table<string, fun()>
@@ -183,7 +185,7 @@ function tests.test_skip_as_the_phase_ends_moves_on_only_once()
 	s.pomodoro.Skip()
 
 	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
-	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell" } })
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell", soundPlays = 3 } })
 end
 
 -- Setting the time left
@@ -212,7 +214,7 @@ function tests.test_time_set_on_a_running_phase_keeps_running_and_ends_with_its_
 
 	s.clock.now = 1610
 	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
-	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell" } })
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell", soundPlays = 3 } })
 end
 
 -- Phase end and alerts
@@ -227,11 +229,11 @@ function tests.test_play_phase_ending_alerts_once_and_switches_to_a_stopped_brea
 
 	s.clock.now = 4000
 	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
-	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell" } })
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell", soundPlays = 3 } })
 
 	s.clock.now = 5000
 	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
-	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell" } })
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell", soundPlays = 3 } })
 end
 
 function tests.test_break_ending_alerts_and_switches_to_a_stopped_play_phase()
@@ -244,8 +246,8 @@ function tests.test_break_ending_alerts_and_switches_to_a_stopped_play_phase()
 	s.clock.now = 4300
 	lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 3000, "50:00"))
 	lu.assertEquals(s.alerts.raised, {
-		{ endedPhase = "play", sound = "bell" },
-		{ endedPhase = "break", sound = "horn" },
+		{ endedPhase = "play", sound = "bell", soundPlays = 3 },
+		{ endedPhase = "break", sound = "horn", soundPlays = 3 },
 	})
 end
 
@@ -257,7 +259,7 @@ function tests.test_pressing_play_as_the_phase_ends_does_not_start_the_next_phas
 
 	s.clock.now = 4100
 	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
-	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell" } })
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell", soundPlays = 3 } })
 end
 
 function tests.test_alert_carries_the_sound_the_player_chose()
@@ -266,7 +268,16 @@ function tests.test_alert_carries_the_sound_the_player_chose()
 	s.pomodoro.Start()
 	s.clock.now = 4000
 	s.pomodoro.Tick()
-	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "gong" } })
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "gong", soundPlays = 3 } })
+end
+
+function tests.test_alert_plays_the_sound_as_many_times_as_the_player_chose()
+	local s = firstSession()
+	s.pomodoro.SetSoundPlays("play", 1)
+	s.pomodoro.Start()
+	s.clock.now = 4000
+	s.pomodoro.Tick()
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell", soundPlays = 1 } })
 end
 
 -- Settings changes
@@ -320,7 +331,7 @@ function tests.test_phase_that_ends_during_a_reload_alerts_after_it()
 
 	local after = load(saved, "reload", 4010)
 	lu.assertEquals(after.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
-	lu.assertEquals(after.alerts.raised, { { endedPhase = "play", sound = "bell" } })
+	lu.assertEquals(after.alerts.raised, { { endedPhase = "play", sound = "bell", soundPlays = 3 } })
 end
 
 function tests.test_relog_brings_the_timer_back_stopped_with_the_time_left_at_logout()
@@ -392,12 +403,13 @@ function tests.test_settings_survive_a_relog()
 	before.pomodoro.SetLength("play", 25)
 	before.pomodoro.SetLength("break", 10)
 	before.pomodoro.SetSound("play", "gong")
+	before.pomodoro.SetSoundPlays("play", 5)
 	local saved = before.pomodoro.Save()
 
 	local after = load(saved, "login", 50)
 	lu.assertEquals(after.pomodoro.GetSettings(), {
-		play = { lengthMinutes = 25, sound = "gong" },
-		["break"] = { lengthMinutes = 10, sound = "horn" },
+		play = { lengthMinutes = 25, sound = "gong", soundPlays = 5 },
+		["break"] = { lengthMinutes = 10, sound = "horn", soundPlays = 3 },
 	})
 	lu.assertEquals(after.pomodoro.Tick(), view("play", "stopped", 1500, "25:00"))
 end
@@ -409,12 +421,15 @@ function tests.test_saved_data_that_is_not_valid_falls_back_to_defaults()
 		{ settings = "x", timer = 5 },
 		{
 			settings = {
-				play = { lengthMinutes = 0, sound = "kazoo" },
-				["break"] = { lengthMinutes = 2.5, sound = 7 },
+				play = { lengthMinutes = 0, sound = "kazoo", soundPlays = 0 },
+				["break"] = { lengthMinutes = 2.5, sound = 7, soundPlays = 6 },
 			},
 			timer = { phase = "lunch", remainingSeconds = 60 },
 		},
-		{ settings = { play = { lengthMinutes = 181 } }, timer = { phase = "play", remainingSeconds = 10801 } },
+		{
+			settings = { play = { lengthMinutes = 181, soundPlays = 2.5 } },
+			timer = { phase = "play", remainingSeconds = 10801 },
+		},
 	}
 	for i, saved in ipairs(cases) do
 		local s = load(saved, "login", 1000)
@@ -426,14 +441,14 @@ end
 function tests.test_valid_saved_values_are_kept_beside_invalid_ones()
 	local s = load({
 		settings = {
-			play = { lengthMinutes = 25, sound = "kazoo" },
-			["break"] = { lengthMinutes = 999, sound = "gong" },
+			play = { lengthMinutes = 25, sound = "kazoo", soundPlays = 1 },
+			["break"] = { lengthMinutes = 999, sound = "gong", soundPlays = 5 },
 		},
 		timer = { phase = "break", remainingSeconds = -3, savedAt = WALL },
 	}, "login", 1000)
 	lu.assertEquals(s.pomodoro.GetSettings(), {
-		play = { lengthMinutes = 25, sound = "bell" },
-		["break"] = { lengthMinutes = 5, sound = "gong" },
+		play = { lengthMinutes = 25, sound = "bell", soundPlays = 1 },
+		["break"] = { lengthMinutes = 5, sound = "gong", soundPlays = 5 },
 	})
 	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
 end

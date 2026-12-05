@@ -1,13 +1,14 @@
 -- Checks the alert at each switch: both phases are set to 1 minute and run out one after
--- the other. Each end must play its sound three times, two seconds apart (see `sounds`), print
--- a chat line and show an on-screen message, and the next phase must wait, stopped, at its
--- full length.
+-- the other, with the sound at the end of play set to play twice. Each end must play its
+-- sound as many times as set, two seconds apart (see `sounds` and `soundPlays`), print a chat
+-- line and show an on-screen message, and the next phase must wait, stopped, at its full
+-- length.
 --
 -- Takes about two and a half minutes, so give it a longer timeout:
 --   mise run wow:run -- dev/scenarios/alerts.lua -TimeoutSeconds 240
 -- The lengths are set through the settings of the page in Options > AddOns, without opening
--- it. Puts both lengths back at the end and leaves the timer stopped at full length. If it
--- fails midway, the lengths may stay at 1 minute: check `restoredLengths` in the result.
+-- it. Puts the settings back at the end and leaves the timer stopped at full length. If it
+-- fails midway, the lengths may stay at 1 minute: check `restored` in the result.
 
 ---@type string, BetterPlayTimerDevNamespace
 local _, dev = ...
@@ -15,6 +16,7 @@ local _, dev = ...
 dev.Scenario(function(run)
 	local widget = BetterPlayTimerFrame
 	local PLAY_LENGTH, BREAK_LENGTH = "BETTERPLAYTIMER_PLAY_LENGTH", "BETTERPLAYTIMER_BREAK_LENGTH"
+	local PLAY_PLAYS, BREAK_PLAYS = "BETTERPLAYTIMER_PLAY_SOUND_PLAYS", "BETTERPLAYTIMER_BREAK_SOUND_PLAYS"
 
 	--- The value of one of BetterPlayTimer's settings in Options.
 	---@param variable string
@@ -31,10 +33,12 @@ dev.Scenario(function(run)
 	end)
 	run:Record("sounds", sounds)
 
-	local oldPlay, oldBreak = Value(PLAY_LENGTH), Value(BREAK_LENGTH)
-	run:Record("oldLengths", { play = oldPlay, ["break"] = oldBreak })
+	local oldPlay, oldBreak, oldPlayPlays = Value(PLAY_LENGTH), Value(BREAK_LENGTH), Value(PLAY_PLAYS)
+	run:Record("old", { play = oldPlay, ["break"] = oldBreak, playSoundPlays = oldPlayPlays })
 	Settings.SetValue(PLAY_LENGTH, 1)
 	Settings.SetValue(BREAK_LENGTH, 1)
+	Settings.SetValue(PLAY_PLAYS, 2)
+	run:Record("soundPlays", { play = Value(PLAY_PLAYS), ["break"] = Value(BREAK_PLAYS) })
 
 	run:Click(widget.RestartButton)
 	run:Record("firstPhase", widget.PhaseLabel:GetText())
@@ -54,7 +58,11 @@ dev.Scenario(function(run)
 
 	Settings.SetValue(PLAY_LENGTH, oldPlay)
 	Settings.SetValue(BREAK_LENGTH, oldBreak)
-	run:Record("restoredLengths", { play = Value(PLAY_LENGTH), ["break"] = Value(BREAK_LENGTH) })
+	Settings.SetValue(PLAY_PLAYS, oldPlayPlays)
+	run:Record(
+		"restored",
+		{ play = Value(PLAY_LENGTH), ["break"] = Value(BREAK_LENGTH), playSoundPlays = Value(PLAY_PLAYS) }
+	)
 	run:Click(widget.RestartButton)
 	run:Record("final", widget.Countdown:GetText())
 end)

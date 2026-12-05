@@ -1,5 +1,5 @@
--- /bpt and /betterplaytimer: start, stop, restart and skip from chat, so a macro or a key binding
--- can drive the timer. The widget shows the change at its next tick.
+-- /bpt and /betterplaytimer: start, stop, restart, skip and set from chat, so a macro or a key
+-- binding can drive the timer. The widget shows the change at its next tick.
 
 ---@class BetterPlayTimerNamespace
 ---@field Slash SlashModule
@@ -8,6 +8,7 @@
 local _, ns = ...
 
 local Alerts = ns.Alerts
+local Duration = ns.Duration
 local Strings = ns.Strings
 
 ---@class SlashModule
@@ -15,7 +16,8 @@ local Slash = {}
 
 --- Registers the slash commands for `pomodoro`.
 ---@param pomodoro Pomodoro
-function Slash.Register(pomodoro)
+---@param openTimeDialog fun() Called by /bpt set with no time: opens the dialog that sets the time left.
+function Slash.Register(pomodoro, openTimeDialog)
 	---@type table<string, fun()>
 	local commands = { start = pomodoro.Start, stop = pomodoro.Stop, restart = pomodoro.Restart, skip = pomodoro.Skip }
 
@@ -27,9 +29,22 @@ function Slash.Register(pomodoro)
 	---@param msg string
 	SlashCmdList.BETTERPLAYTIMER = function(msg)
 		-- Parsed here, at the edge: surrounding spaces and letter case don't matter.
-		local command = commands[msg:match("^%s*(.-)%s*$"):lower()]
-		if command then
+		-- The pattern matches any text, so both captures are strings.
+		---@type string, string
+		local word, argument = msg:match("^%s*(%S*)%s*(.-)%s*$")
+		local name = word:lower()
+		local command = commands[name]
+		if command and argument == "" then
 			command()
+		elseif name == "set" and argument == "" then
+			openTimeDialog()
+		elseif name == "set" then
+			local seconds = Duration.ParseCountdownText(argument)
+			if seconds then
+				pomodoro.SetRemaining(seconds)
+			else
+				Alerts.Print(Strings.SLASH_SET_USAGE:format(Duration.Format(Duration.MAX_MINUTES * 60)))
+			end
 		else
 			Alerts.Print(Strings.SLASH_USAGE)
 		end

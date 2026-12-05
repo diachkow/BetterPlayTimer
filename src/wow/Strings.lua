@@ -42,7 +42,9 @@ local Strings = {
 	TIME_DIALOG_SET = "Set",
 	TIME_DIALOG_CANCEL = "Cancel",
 
-	SLASH_USAGE = "Usage: /bpt start | stop | restart | skip",
+	SLASH_USAGE = "Usage: /bpt start | stop | restart | skip | set [time]",
+	--- Printed for /bpt set with a time it can't read. Formatted with the longest time allowed.
+	SLASH_SET_USAGE = "Usage: /bpt set 25 or /bpt set 25:30, from 0:01 to %s. /bpt set alone opens the dialog.",
 
 	--- The addon's page in Options > AddOns: a section per phase.
 	---@type table<Phase, string>
@@ -63,6 +65,16 @@ local Strings = {
 		play = "Played with the chat message when the play phase reaches 00:00. You hear it as you pick it.",
 		["break"] = "Played with the chat message when the break reaches 00:00. You hear it as you pick it.",
 	},
+	---@type table<Phase, string>
+	OPTIONS_SOUND_PLAYS = { play = "Times the sound plays", ["break"] = "Times the sound plays" },
+	---@type table<Phase, string>
+	OPTIONS_SOUND_PLAYS_TOOLTIP = {
+		play = "How many times the sound plays when the play phase ends, two seconds apart.",
+		["break"] = "How many times the sound plays when the break ends, two seconds apart.",
+	},
+	--- The sound plays slider's value: once, or a whole number of times.
+	OPTIONS_ONCE = "Once",
+	OPTIONS_TIMES = "%d times",
 	--- The page's last section: how the widget looks.
 	OPTIONS_WIDGET_HEADING = "Widget",
 	OPTIONS_SCALE = "Widget scale",

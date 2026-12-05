@@ -73,6 +73,26 @@ function Duration.ParseCountdown(minutes, seconds)
 	return total
 end
 
+--- Parses a time left the player typed as text: whole minutes ("25") or minutes and two-digit
+--- seconds ("25:30"). Spaces around it don't matter. Bounds as in ParseCountdown.
+---@param text string
+---@return integer? totalSeconds
+---@return CountdownParseError? err
+function Duration.ParseCountdownText(text)
+	local trimmed = text:match("^%s*(.-)%s*$")
+	---@type string?
+	local wholeMinutes = trimmed:match("^(%d+)$")
+	if wholeMinutes then
+		return Duration.ParseCountdown(tonumber(wholeMinutes), 0)
+	end
+	---@type string?, string?
+	local minutes, seconds = trimmed:match("^(%d+):(%d%d)$")
+	if not minutes then
+		return nil, "not_a_number"
+	end
+	return Duration.ParseCountdown(tonumber(minutes), tonumber(seconds))
+end
+
 --- Formats a countdown as "MM:SS". Minutes are never folded into hours, so 100 minutes and
 --- more show three minute digits: 10800 seconds is "180:00".
 ---@param seconds integer Zero or more.

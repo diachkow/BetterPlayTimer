@@ -22,7 +22,7 @@ local Timer = ns.Timer
 ---@field WallTime fun(): integer Seconds since the epoch on the computer's clock, which keeps counting while the game is closed (in WoW: time).
 
 ---@class PomodoroAlerts
----@field PhaseEnded fun(endedPhase: Phase, sound: string) Called once when a running phase reaches 00:00, after the timer has switched to the other phase. `sound` is the catalog key the player chose for that phase.
+---@field PhaseEnded fun(endedPhase: Phase, sound: string, soundPlays: integer) Called once when a running phase reaches 00:00, after the timer has switched to the other phase. `sound` is the catalog key the player chose for that phase, and `soundPlays` how many times it plays.
 
 ---@class PomodoroPorts
 ---@field clock PomodoroClock
@@ -68,7 +68,8 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 		local endedPhase
 		timer, endedPhase = Timer.Advance(timer, now, settings)
 		if endedPhase then
-			alerts.PhaseEnded(endedPhase, settings[endedPhase].sound)
+			local ended = settings[endedPhase]
+			alerts.PhaseEnded(endedPhase, ended.sound, ended.soundPlays)
 		end
 		return endedPhase
 	end
@@ -154,6 +155,13 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 	---@param sound string One of the catalog's keys.
 	function pomodoro.SetSound(phase, sound)
 		settings = Settings.WithSound(settings, phase, sound, sounds)
+	end
+
+	--- Sets how many times the sound plays when a phase ends.
+	---@param phase Phase
+	---@param soundPlays integer Parsed with Settings.ParseSoundPlays.
+	function pomodoro.SetSoundPlays(phase, soundPlays)
+		settings = Settings.WithSoundPlays(settings, phase, soundPlays)
 	end
 
 	--- What to store in SavedVariables. Call it as late as possible (PLAYER_LOGOUT, which

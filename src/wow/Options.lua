@@ -1,5 +1,5 @@
 -- The addon's page in the game's Options, under AddOns > BetterPlayTimer: the length of each
--- phase, the sound played when it ends, and the widget's scale. It is built from Blizzard's
+-- phase, the sound played when it ends and how many times, and the widget's scale. It is built from Blizzard's
 -- own setting controls (Blizzard_Settings_Shared, as its Blizzard_ImplementationReadme.lua
 -- shows for addons), so fonts and spacing match the rest of Options. Each control is a proxy
 -- setting: it reads and writes through the Pomodoro service or the widget, which save what
@@ -62,6 +62,14 @@ local function FormatMinutes(value)
 	return Strings.OPTIONS_MINUTES:format(math.floor(value + 0.5))
 end
 
+--- Formats the sound plays slider's value.
+---@param value number
+---@return string
+local function FormatTimes(value)
+	local times = math.floor(value + 0.5)
+	return times == 1 and Strings.OPTIONS_ONCE or Strings.OPTIONS_TIMES:format(times)
+end
+
 --- Formats the scale slider's value.
 ---@param value number
 ---@return string
@@ -82,6 +90,8 @@ function Options.Register(pomodoro, widgetScale)
 
 	local minutes = Settings.CreateSliderOptions(Duration.MIN_MINUTES, Duration.MAX_MINUTES, 1)
 	minutes:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, FormatMinutes)
+	local times = Settings.CreateSliderOptions(PhaseSettings.MIN_SOUND_PLAYS, PhaseSettings.MAX_SOUND_PLAYS, 1)
+	times:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, FormatTimes)
 
 	for _, phase in ipairs(PHASES) do
 		-- Setting variables are global across addons, hence the prefix.
@@ -129,6 +139,26 @@ function Options.Register(pomodoro, widgetScale)
 			end
 		)
 		Settings.CreateDropdown(category, sound, SoundOptions, Strings.OPTIONS_SOUND_TOOLTIP[phase])
+
+		---@type table A Blizzard ProxySettingMixin.
+		local soundPlays = Settings.RegisterProxySetting(
+			category,
+			variable .. "_SOUND_PLAYS",
+			Settings.VarType.Number,
+			Strings.OPTIONS_SOUND_PLAYS[phase],
+			defaults[phase].soundPlays,
+			function()
+				return pomodoro.GetSettings()[phase].soundPlays
+			end,
+			---@param value number
+			function(value)
+				local parsed = PhaseSettings.ParseSoundPlays(value)
+				if parsed then
+					pomodoro.SetSoundPlays(phase, parsed)
+				end
+			end
+		)
+		Settings.CreateSlider(category, soundPlays, times, Strings.OPTIONS_SOUND_PLAYS_TOOLTIP[phase])
 	end
 
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(Strings.OPTIONS_WIDGET_HEADING))

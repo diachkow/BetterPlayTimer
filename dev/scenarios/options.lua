@@ -1,13 +1,14 @@
 -- Checks the page in Options > AddOns > BetterPlayTimer: the Options button opens it, a
--- length and a sound changed through its settings reach the timer, and a new widget scale
+-- length, a sound and how many times it plays, changed through its settings, reach the
+-- timer, and a new widget scale
 -- resizes the widget at once without moving it. A sound picked there plays as a preview.
 --
 -- The values go through the same setting objects the sliders and the dropdown use
 -- (Settings.SetValue); dragging a slider itself isn't simulated. The play length is set
--- to 24.6 and the scale to 148.7, values a dragged slider can pass between steps, which
--- must round to 25 and 150.
+-- to 24.6, the times the sound plays to 4.6 and the scale to 148.7, values a dragged slider
+-- can pass between steps, which must round to 25, 5 and 150.
 --
--- Puts all three settings back and closes Options at the end; if it fails midway, check
+-- Puts all four settings back and closes Options at the end; if it fails midway, check
 -- `restored` in the result. Ends with the timer stopped at the full length of the phase it
 -- found. Closing Options makes the game save the key bindings in use, as it does whenever
 -- the player closes Options.
@@ -20,6 +21,7 @@ dev.Scenario(function(run)
 	-- The widget shows a change at its next tick (0.2 s).
 	local TICK = 0.5
 	local LENGTH, SOUND = "BETTERPLAYTIMER_PLAY_LENGTH", "BETTERPLAYTIMER_PLAY_SOUND"
+	local SOUND_PLAYS = "BETTERPLAYTIMER_PLAY_SOUND_PLAYS"
 	local SCALE = "BETTERPLAYTIMER_WIDGET_SCALE"
 
 	--- The value of one of BetterPlayTimer's settings in Options.
@@ -76,8 +78,8 @@ dev.Scenario(function(run)
 	run:Record("optionsCategory", category and category:GetName() or "(none)")
 	run:Screenshot("options page as it opens")
 
-	local oldLength, oldSound = Value(LENGTH), Value(SOUND)
-	run:Record("old", { length = oldLength, sound = oldSound })
+	local oldLength, oldSound, oldSoundPlays = Value(LENGTH), Value(SOUND), Value(SOUND_PLAYS)
+	run:Record("old", { length = oldLength, sound = oldSound, soundPlays = oldSoundPlays })
 	-- A sound other than the current one, so picking it is a change.
 	local newSound = oldSound == "quest_complete" and "whisper" or "quest_complete"
 
@@ -95,6 +97,11 @@ dev.Scenario(function(run)
 		newSound == "quest_complete" and SOUNDKIT.IG_QUEST_LIST_COMPLETE or SOUNDKIT.TELL_MESSAGE
 	)
 
+	-- 4.6 rounds to 5; if it already is 5, 1.4 rounds to 1.
+	local soundPlaysInput = oldSoundPlays == 5 and 1.4 or 4.6
+	Settings.SetValue(SOUND_PLAYS, soundPlaysInput)
+	run:Record("soundPlaysAfterChange", { input = soundPlaysInput, setting = Value(SOUND_PLAYS) })
+
 	-- 148.7 rounds to 150%; if the scale already is 150%, 123.4 rounds to 125%.
 	local oldScale = Value(SCALE)
 	local scaleInput = oldScale == 150 and 123.4 or 148.7
@@ -106,6 +113,7 @@ dev.Scenario(function(run)
 
 	Settings.SetValue(LENGTH, oldLength)
 	Settings.SetValue(SOUND, oldSound)
+	Settings.SetValue(SOUND_PLAYS, oldSoundPlays)
 	run:Wait(TICK)
 	run:Record("countdownRestored", widget.Countdown:GetText())
 
@@ -115,7 +123,10 @@ dev.Scenario(function(run)
 	run:Screenshot("widget at the new scale")
 
 	Settings.SetValue(SCALE, oldScale)
-	run:Record("restored", { length = Value(LENGTH), sound = Value(SOUND), scale = Value(SCALE) })
+	run:Record(
+		"restored",
+		{ length = Value(LENGTH), sound = Value(SOUND), soundPlays = Value(SOUND_PLAYS), scale = Value(SCALE) }
+	)
 	run:Record("scaleRestored", Placement())
 
 	if widget.PhaseLabel:GetText() ~= startLabel then

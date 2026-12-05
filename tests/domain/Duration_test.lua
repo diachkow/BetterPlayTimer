@@ -64,4 +64,24 @@ function tests.test_a_typed_time_left_that_is_not_whole_numbers_is_rejected()
 	end
 end
 
+function tests.test_a_time_left_typed_in_chat_takes_minutes_or_minutes_and_seconds()
+	lu.assertEquals({ Duration.ParseCountdownText("25") }, { 1500 })
+	lu.assertEquals({ Duration.ParseCountdownText("25:30") }, { 1530 })
+	lu.assertEquals({ Duration.ParseCountdownText("0:05") }, { 5 })
+	lu.assertEquals({ Duration.ParseCountdownText("  4:00 ") }, { 240 })
+end
+
+function tests.test_a_time_left_typed_in_chat_keeps_the_bounds()
+	lu.assertEquals({ Duration.ParseCountdownText("180:00") }, { 10800 })
+	lu.assertEquals({ Duration.ParseCountdownText("181") }, { nil, "too_long" })
+	lu.assertEquals({ Duration.ParseCountdownText("0") }, { nil, "too_short" })
+	lu.assertEquals({ Duration.ParseCountdownText("1:60") }, { nil, "seconds_out_of_range" })
+end
+
+function tests.test_a_time_left_typed_in_chat_in_another_shape_is_rejected()
+	for _, text in ipairs({ "", "abc", "25:5", "25:300", ":30", "1:30:00", "-5", "2.5", "25 30" }) do
+		lu.assertEquals({ Duration.ParseCountdownText(text) }, { nil, "not_a_number" }, text)
+	end
+end
+
 return tests

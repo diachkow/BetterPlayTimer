@@ -7,10 +7,11 @@ All notable changes to BetterPlayTimer are listed here, newest first. The format
 ### Added
 
 - Click the countdown to set the time left in the current phase. A small dialog in the middle of the screen opens with the time shown; type minutes and seconds (from 00:01 to 180:00) and press Enter or Set. A running countdown keeps running from the new time, and a stopped one waits for Play. Escape or Cancel closes it without a change. The countdown turns gold under the mouse, and you can still drag the widget by it.
+- `/bpt set 25` or `/bpt set 25:30` sets the time left from chat or a macro; `/bpt set` alone opens the dialog.
 
 ### Changed
 
-- When a phase ends, its sound now plays three times, two seconds apart, so it is harder to miss.
+- When a phase ends, its sound now plays three times, two seconds apart, so it is harder to miss. Options > AddOns > BetterPlayTimer sets how many times for each phase, from once to 5 times.
 
 ## [0.2.1] - 2026-12-02
 
