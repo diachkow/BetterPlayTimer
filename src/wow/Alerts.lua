@@ -14,6 +14,11 @@ local Strings = ns.Strings
 ---@class AlertsModule: PomodoroAlerts
 local Alerts = {}
 
+--- How many times the sound plays when a phase ends, and the pause between plays. A
+--- single play was easy to miss; the gap leaves room for the longest catalog sound.
+local ALERT_PLAYS = 3
+local ALERT_GAP_SECONDS = 2
+
 --- The sounds the player may choose, in the order the settings window lists them. SOUNDKIT
 --- ids are WoW's; the keys are ours, so saved settings survive a change of id.
 ---@type table<string, integer>
@@ -67,6 +72,9 @@ end
 ---@param sound string The catalog key the player chose for that phase.
 function Alerts.PhaseEnded(endedPhase, sound)
 	Alerts.PlaySound(sound)
+	C_Timer.NewTicker(ALERT_GAP_SECONDS, function()
+		Alerts.PlaySound(sound)
+	end, ALERT_PLAYS - 1)
 	local message = Strings.PHASE_ENDED[endedPhase]
 	Alerts.Print(message)
 	RaidWarningUtil.AddMessage(message, ChatTypeInfo["RAID_WARNING"])

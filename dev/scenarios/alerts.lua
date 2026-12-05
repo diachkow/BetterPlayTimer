@@ -1,6 +1,7 @@
 -- Checks the alert at each switch: both phases are set to 1 minute and run out one after
--- the other. Each end must play its sound, print a chat line and show an on-screen message,
--- and the next phase must wait, stopped, at its full length.
+-- the other. Each end must play its sound three times, two seconds apart (see `sounds`), print
+-- a chat line and show an on-screen message, and the next phase must wait, stopped, at its
+-- full length.
 --
 -- Takes about two and a half minutes, so give it a longer timeout:
 --   mise run wow:run -- dev/scenarios/alerts.lua -TimeoutSeconds 240
