@@ -1,5 +1,5 @@
--- The always-visible widget: the phase, the countdown, and the Play, Stop, Restart, Skip and
--- Options buttons. It ticks the Pomodoro service a few times a second and shows what it
+-- The always-visible widget: the phase, the countdown (click it to set the time left), and
+-- the Play, Stop, Restart, Skip and Options buttons. It ticks the Pomodoro service a few times a second and shows what it
 -- returns. The player drags it anywhere and sets its scale in Options; both are saved
 -- account-wide.
 
@@ -40,6 +40,7 @@ local Widget = {}
 ---@class BetterPlayTimerWidgetFrame: Frame
 ---@field PhaseLabel FontString
 ---@field Countdown FontString
+---@field CountdownButton Button Invisible, over the countdown: a click opens the time dialog.
 ---@field PlayButton Button
 ---@field StopButton Button
 ---@field RestartButton BetterPlayTimerGlyphButton
@@ -204,8 +205,9 @@ end
 ---@param pomodoro Pomodoro
 ---@param saved WidgetSaved The table that holds the saved position and scale; dragging and SetPercent write into it.
 ---@param openOptions fun() Called by the Options button: opens the addon's page in Options.
+---@param openTimeDialog fun() Called by a click on the countdown: opens the dialog that sets the time left.
 ---@return WidgetScaleControl
-function Widget.Mount(pomodoro, saved, openOptions)
+function Widget.Mount(pomodoro, saved, openOptions, openTimeDialog)
 	local frame = CreateFrame("Frame", "BetterPlayTimerFrame", UIParent, "TooltipBorderedFrameTemplate") --[[@as BetterPlayTimerWidgetFrame]] -- why: the fields are added below
 	frame:SetClampedToScreen(true)
 	-- We save the position ourselves; the client's layout cache would fight it.
@@ -216,23 +218,25 @@ function Widget.Mount(pomodoro, saved, openOptions)
 	frame:SetScale(scalePercent / 100)
 	Place(frame, position)
 
+	local function StartMoving()
+		frame:StartMoving()
+	end
+	local function StopMoving()
+		frame:StopMovingOrSizing()
+		-- GetCenter is in the frame's own coordinates; the saved centre is in UIParent's.
+		---@type number, number
+		local x, y = frame:GetCenter()
+		---@type number
+		local scale = frame:GetScale()
+		position = { x = x * scale, y = y * scale }
+		saved.position = position
+		Place(frame, position)
+	end
 	frame:EnableMouse(true)
 	frame:SetMovable(true)
 	frame:RegisterForDrag("LeftButton")
-	frame:SetScript("OnDragStart", function(self)
-		self:StartMoving()
-	end)
-	frame:SetScript("OnDragStop", function(self)
-		self:StopMovingOrSizing()
-		-- GetCenter is in the frame's own coordinates; the saved centre is in UIParent's.
-		---@type number, number
-		local x, y = self:GetCenter()
-		---@type number
-		local scale = self:GetScale()
-		position = { x = x * scale, y = y * scale }
-		saved.position = position
-		Place(self, position)
-	end)
+	frame:SetScript("OnDragStart", StartMoving)
+	frame:SetScript("OnDragStop", StopMoving)
 
 	frame.PhaseLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	frame.PhaseLabel:SetPoint("TOPLEFT", PADDING_X, -PADDING_Y)
@@ -312,6 +316,28 @@ function Widget.Mount(pomodoro, saved, openOptions)
 	OnClick(frame.RestartButton, pomodoro.Restart)
 	OnClick(frame.SkipButton, pomodoro.Skip)
 	OnClick(frame.OptionsButton, openOptions)
+
+	-- The countdown is a button too, but the widget still drags from it.
+	frame.CountdownButton = CreateFrame("Button", nil, frame)
+	frame.CountdownButton:SetPoint("TOPLEFT", frame.Countdown)
+	frame.CountdownButton:SetPoint("BOTTOMLEFT", frame.Countdown)
+	frame.CountdownButton:SetWidth(textWidth)
+	frame.CountdownButton:RegisterForDrag("LeftButton")
+	frame.CountdownButton:SetScript("OnDragStart", StartMoving)
+	frame.CountdownButton:SetScript("OnDragStop", StopMoving)
+	-- A drag that ends over the countdown is not a click: it only moves the widget.
+	local dragged = false
+	frame.CountdownButton:SetScript("OnMouseDown", function()
+		dragged = false
+	end)
+	frame.CountdownButton:HookScript("OnDragStart", function()
+		dragged = true
+	end)
+	OnClick(frame.CountdownButton, function()
+		if not dragged then
+			openTimeDialog()
+		end
+	end)
 	AddTooltip(frame.PlayButton, Strings.PLAY, Strings.PLAY_TOOLTIP)
 	AddTooltip(frame.StopButton, Strings.STOP, Strings.STOP_TOOLTIP)
 	AddTooltip(frame.RestartButton, Strings.RESTART, Strings.RESTART_TOOLTIP)
@@ -319,6 +345,14 @@ function Widget.Mount(pomodoro, saved, openOptions)
 		return Strings.SKIP[shownPhase]
 	end, Strings.SKIP_TOOLTIP)
 	AddTooltip(frame.OptionsButton, Strings.OPTIONS, Strings.OPTIONS_TOOLTIP)
+	AddTooltip(frame.CountdownButton, Strings.COUNTDOWN, Strings.COUNTDOWN_TOOLTIP)
+	-- The countdown turns gold under the mouse, as a sign that it can be clicked.
+	frame.CountdownButton:HookScript("OnEnter", function()
+		frame.Countdown:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
+	end)
+	frame.CountdownButton:HookScript("OnLeave", function()
+		frame.Countdown:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
+	end)
 
 	Refresh()
 	C_Timer.NewTicker(TICK_SECONDS, Refresh)

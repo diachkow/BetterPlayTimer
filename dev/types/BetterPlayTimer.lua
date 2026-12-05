@@ -10,3 +10,7 @@ BetterPlayTimerFrame = nil
 --- Blizzard_Settings_Shared/Blizzard_Category.lua), to check BetterPlayTimer's page is open.
 ---@class DevSettingsCategory
 ---@field GetName fun(self: DevSettingsCategory): string
+
+--- The dialog that sets the time left (src/wow/TimeDialog.lua).
+---@type BetterPlayTimerTimeDialogFrame
+BetterPlayTimerTimeDialog = nil

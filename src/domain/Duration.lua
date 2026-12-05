@@ -8,6 +8,8 @@ local _, ns = ...
 
 ---@alias DurationParseError "not_a_number" | "too_short" | "too_long"
 
+---@alias CountdownParseError "not_a_number" | "seconds_out_of_range" | "too_short" | "too_long"
+
 ---@class DurationModule
 local Duration = {}
 
@@ -43,6 +45,32 @@ function Duration.ParseMinutes(value)
 		return nil, "too_long"
 	end
 	return minutes
+end
+
+--- Parses a time left the player typed as minutes and seconds. It runs from 00:01 to the
+--- longest phase length; seconds run from 0 to 59.
+---@param minutes any
+---@param seconds any
+---@return integer? totalSeconds
+---@return CountdownParseError? err
+function Duration.ParseCountdown(minutes, seconds)
+	for _, value in ipairs({ minutes, seconds }) do
+		-- Also false for NaN and infinity.
+		if type(value) ~= "number" or value % 1 ~= 0 or value < 0 then
+			return nil, "not_a_number"
+		end
+	end
+	if seconds > 59 then
+		return nil, "seconds_out_of_range"
+	end
+	---@type integer
+	local total = minutes * 60 + seconds
+	if total < 1 then
+		return nil, "too_short"
+	elseif total > Duration.MAX_MINUTES * 60 then
+		return nil, "too_long"
+	end
+	return total
 end
 
 --- Formats a countdown as "MM:SS". Minutes are never folded into hours, so 100 minutes and

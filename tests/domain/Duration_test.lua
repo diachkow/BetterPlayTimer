@@ -41,4 +41,27 @@ function tests.test_a_value_that_is_not_a_number_is_rejected()
 	lu.assertEquals({ Duration.ParseMinutes(nil) }, { nil, "not_a_number" })
 end
 
+function tests.test_a_typed_time_left_counts_minutes_and_seconds()
+	lu.assertEquals({ Duration.ParseCountdown(25, 0) }, { 1500 })
+	lu.assertEquals({ Duration.ParseCountdown(4, 30) }, { 270 })
+	lu.assertEquals({ Duration.ParseCountdown(0, 59) }, { 59 })
+end
+
+function tests.test_a_typed_time_left_runs_from_one_second_to_three_hours()
+	lu.assertEquals({ Duration.ParseCountdown(0, 1) }, { 1 })
+	lu.assertEquals({ Duration.ParseCountdown(0, 0) }, { nil, "too_short" })
+	lu.assertEquals({ Duration.ParseCountdown(180, 0) }, { 10800 })
+	lu.assertEquals({ Duration.ParseCountdown(180, 1) }, { nil, "too_long" })
+end
+
+function tests.test_a_typed_time_left_takes_seconds_up_to_59()
+	lu.assertEquals({ Duration.ParseCountdown(1, 60) }, { nil, "seconds_out_of_range" })
+end
+
+function tests.test_a_typed_time_left_that_is_not_whole_numbers_is_rejected()
+	for _, pair in ipairs({ { 1.5, 0 }, { 0, 0.5 }, { -1, 30 }, { 0 / 0, 0 }, { math.huge, 0 }, { "5", 0 } }) do
+		lu.assertEquals({ Duration.ParseCountdown(pair[1], pair[2]) }, { nil, "not_a_number" }, tostring(pair[1]))
+	end
+end
+
 return tests

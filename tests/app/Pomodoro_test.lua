@@ -186,6 +186,35 @@ function tests.test_skip_as_the_phase_ends_moves_on_only_once()
 	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell" } })
 end
 
+-- Setting the time left
+
+function tests.test_time_set_on_a_stopped_phase_waits_for_play_and_restart_brings_back_the_full_length()
+	local s = firstSession()
+	s.pomodoro.SetRemaining(1530)
+	s.clock.now = 1100
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 1530, "25:30"))
+
+	s.pomodoro.Start()
+	s.clock.now = 1160
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "running", 1470, "24:30"))
+
+	s.pomodoro.Restart()
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "stopped", 3000, "50:00"))
+end
+
+function tests.test_time_set_on_a_running_phase_keeps_running_and_ends_with_its_alert()
+	local s = firstSession()
+	s.pomodoro.Start()
+	s.clock.now = 1600
+	s.pomodoro.SetRemaining(10)
+	lu.assertEquals(s.pomodoro.Tick(), view("play", "running", 10, "00:10"))
+	lu.assertEquals(s.alerts.raised, {})
+
+	s.clock.now = 1610
+	lu.assertEquals(s.pomodoro.Tick(), view("break", "stopped", 300, "05:00"))
+	lu.assertEquals(s.alerts.raised, { { endedPhase = "play", sound = "bell" } })
+end
+
 -- Phase end and alerts
 
 function tests.test_play_phase_ending_alerts_once_and_switches_to_a_stopped_break()

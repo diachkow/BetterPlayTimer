@@ -183,6 +183,20 @@ function Timer.Stop(timer, now)
 	return stopped(timer.phase, Timer.RemainingSeconds(timer, now))
 end
 
+--- Sets the time left in the current phase. A running timer keeps running from it; a
+--- stopped one waits for Play. Call Advance first: a phase whose time is up has already
+--- switched.
+---@param timer Timer
+---@param now number
+---@param seconds integer Parsed with Duration.ParseCountdown.
+---@return Timer
+function Timer.SetRemaining(timer, now, seconds)
+	if timer.tag == "running" then
+		return { tag = "running", phase = timer.phase, endsAt = now + seconds }
+	end
+	return stopped(timer.phase, seconds)
+end
+
 --- Applies changed settings. A stopped phase still at its old full length shows the new
 --- full length; a running or partly used phase keeps its time. The other phase
 --- picks up its new length when it next starts at full length.

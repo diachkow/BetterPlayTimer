@@ -15,6 +15,7 @@ src\app\Pomodoro.lua
 src\wow\Strings.lua
 src\wow\Alerts.lua
 src\wow\Options.lua
+src\wow\TimeDialog.lua
 src\wow\Widget.lua
 src\wow\Slash.lua
 src\Main.lua

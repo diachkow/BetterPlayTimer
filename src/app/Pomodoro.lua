@@ -1,5 +1,5 @@
--- The Pomodoro timer as the player uses it: Play, Stop, Restart and Skip, the alert when a phase
--- ends, settings changes, and what is saved between sessions.
+-- The Pomodoro timer as the player uses it: Play, Stop, Restart and Skip, setting the time
+-- left, the alert when a phase ends, settings changes, and what is saved between sessions.
 --
 -- Nothing here runs by itself. The adapters drive it:
 --   * at load, `Pomodoro.New` with the SavedVariables table and how the UI loaded
@@ -106,6 +106,15 @@ function Pomodoro.New(ports, sounds, saved, loadKind)
 		if not catchUp(clock.Now()) then
 			timer = Timer.Skip(timer, settings)
 		end
+	end
+
+	--- Sets the time left in the current phase, without an alert. A running phase keeps
+	--- running from it; a stopped one waits for Play.
+	---@param seconds integer Parsed with Duration.ParseCountdown.
+	function pomodoro.SetRemaining(seconds)
+		local now = clock.Now()
+		catchUp(now)
+		timer = Timer.SetRemaining(timer, now, seconds)
 	end
 
 	--- Brings the timer up to now and returns what to show. When the running phase has

@@ -28,10 +28,19 @@ local Strings = {
 	---@type table<Phase, string>
 	SKIP = { play = "Skip to break", ["break"] = "Skip to play" },
 	SKIP_TOOLTIP = "Go to the next phase at its full length. Press Play to start it.",
+	COUNTDOWN = "Set time left",
+	COUNTDOWN_TOOLTIP = "Click to type a new time for this phase. A running countdown keeps running.",
 	OPTIONS = "Options",
 	OPTIONS_TOOLTIP = "Phase lengths, alert sounds and widget scale, in Options > AddOns > BetterPlayTimer.",
 	--- Printed in chat when the Options button is pressed in combat, where the game can't open Options.
 	OPTIONS_IN_COMBAT = "Options can't be opened in combat.",
+
+	--- The dialog the countdown opens.
+	TIME_DIALOG_TITLE = "Set Time Left",
+	--- Formatted with the longest time allowed, e.g. "180:00".
+	TIME_DIALOG_HINT = "Minutes and seconds, up to %s",
+	TIME_DIALOG_SET = "Set",
+	TIME_DIALOG_CANCEL = "Cancel",
 
 	SLASH_USAGE = "Usage: /bpt start | stop | restart | skip",
 

@@ -38,7 +38,7 @@ local function Start(isReloadingUi)
 	local openOptions
 	local widgetScale = ns.Widget.Mount(service, db, function()
 		openOptions()
-	end)
+	end, ns.TimeDialog.Mount(service))
 	openOptions = ns.Options.Register(service, widgetScale)
 	ns.Slash.Register(service)
 	saved, pomodoro = db, service
