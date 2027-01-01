@@ -27,7 +27,7 @@ jobs:
           path: .types
           key: types-${{ hashFiles('scripts/fetch-types.ps1') }}
 
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
 
       # Never publish a build that fails the checks.
       - run: mise run check
